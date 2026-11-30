@@ -11,11 +11,16 @@ ROOT=Path(__file__).resolve().parents[1]
 STUDY=ROOT/'artifacts/study'
 
 
-def read_tasks():
+def read_human_eval():
     he=pq.read_table(next((ROOT/'data/HumanEval/openai_humaneval').glob('*.parquet'))).to_pylist()
-    bcb=pq.read_table(next((ROOT/'data/BigCodeBench/data').glob('v0.1.4*.parquet'))).to_pylist()
     for row in he:
         row['benchmark']='HumanEval'
+    return he
+
+
+def read_tasks():
+    he=read_human_eval()
+    bcb=pq.read_table(next((ROOT/'data/BigCodeBench/data').glob('v0.1.4*.parquet'))).to_pylist()
     for row in bcb:
         row['benchmark']='BigCodeBench'
     return he+bcb

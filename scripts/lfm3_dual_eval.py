@@ -33,6 +33,7 @@ def reference_solution(row):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--checkpoint", type=Path, default=None)
+    p.add_argument("--checkpoint-step", type=int, default=128)
     p.add_argument("--tasks", type=int, default=64)
     p.add_argument("--max-tokens", type=int, default=1024)
     p.add_argument("--output", type=Path, required=True)
@@ -59,8 +60,8 @@ def main():
         MODEL, local_files_only=True, trust_remote_code=True
     )
     paths = [MODEL, MODEL] if args.checkpoint is None else [
-        args.checkpoint / "coder-step-128",
-        args.checkpoint / "tester-step-128",
+        args.checkpoint / f"coder-step-{args.checkpoint_step}",
+        args.checkpoint / f"tester-step-{args.checkpoint_step}",
     ]
     models = []
     for path, device in zip(paths, ("cuda:0", "cuda:1")):

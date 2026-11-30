@@ -18,6 +18,7 @@ import shutil
 import pyarrow.parquet as pq
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, set_seed
+from feedback_signals import COVERAGE_ARMS, annotate_coverage, format_pilot_feedback
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT / "models/LFM3-1.7B"
@@ -87,9 +88,34 @@ def score(code, reference, ground_tests, assertions, history):
     return coder_reward, tester_reward, valid, mistakes, sum(gt_results), len(gt_results)
 
 
+def render_prompt(tokenizer, messages):
+    return tokenizer.apply_chat_template(messages, tokenize=False,
+                                         add_generation_prompt=True, enable_thinking=False)
+
+
+def add_coverage_feedback(messages, code, probes, arm, tokenizer):
+    from execution_feedback import collect_feedback
+
+    trace = annotate_coverage(code, collect_feedback(code, probes))
+    budget = 384
+    while True:
+        raw, raw_tokens = format_pilot_feedback(trace, COVERAGE_ARMS[0], tokenizer, budget)
+        rich, rich_tokens = format_pilot_feedback(trace, COVERAGE_ARMS[1], tokenizer, budget)
+        prompts = [
+            [*messages[:-1], {**messages[-1], "content": messages[-1]["content"] + text}]
+            for text in (raw, rich)
+        ]
+        largest = max(len(tokenizer.encode(render_prompt(tokenizer, prompt), add_special_tokens=False))
+                      for prompt in prompts)
+        if largest <= 2048 or not (raw or rich):
+            choice = COVERAGE_ARMS.index(arm)
+            return prompts[choice], {"trace": trace, "text": (raw, rich)[choice],
+                                     "tokens": (raw_tokens, rich_tokens)[choice]}
+        budget = max(0, budget - (largest - 2048))
+
+
 def generate(model, tokenizer, messages, device, max_tokens):
-    prompt = tokenizer.apply_chat_template(messages, tokenize=False,
-                                            add_generation_prompt=True, enable_thinking=False)
+    prompt = render_prompt(tokenizer, messages)
     ids = tokenizer(prompt, return_tensors="pt", add_special_tokens=False)["input_ids"].to(device)
     if ids.shape[1] > 2048:
         raise ValueError(f"Prompt too long: {ids.shape[1]} tokens")
@@ -124,7 +150,7 @@ def update(model, optimizer, samples, device):
     return float(norm)
 
 
-def save_checkpoint(output, step, models, optimizers, tokenizer, mistake_book):
+def save_checkpoint(output, step, models, optimizers, tokenizer, mistake_book, feedback):
     """Atomically replace the latest resumable checkpoint."""
     pending = output / "checkpoint-latest.pending"
     latest = output / "checkpoint-latest"
@@ -136,6 +162,7 @@ def save_checkpoint(output, step, models, optimizers, tokenizer, mistake_book):
     tokenizer.save_pretrained(pending / "tokenizer")
     torch.save({
         "step": step,
+        "feedback": feedback,
         "optimizers": [optimizer.state_dict() for optimizer in optimizers],
         "mistake_book": mistake_book,
         "python_rng_state": random.getstate(),
@@ -168,6 +195,8 @@ def main():
     p.add_argument("--checkpoint-every", type=int, default=10)
     p.add_argument("--resume-from", type=Path)
     p.add_argument("--data-check", action="store_true")
+    p.add_argument("--feedback", choices=("standard", *COVERAGE_ARMS), default="standard")
+    p.add_argument("--no-checkpoints", action="store_true", help="Run a training smoke without saving weights.")
     args = p.parse_args()
     if args.samples < 2 or args.problems < args.steps * args.batch_size:
         p.error("samples must be >= 2 and problems >= steps * batch-size")
@@ -209,6 +238,8 @@ def main():
     start_step = 0
     if resume_root:
         state = torch.load(resume_root / "training-state.pt", map_location="cpu", weights_only=False)
+        if state.get("feedback", "standard") != args.feedback:
+            p.error("feedback must match the resumed run")
         start_step = int(state["step"])
         if start_step >= args.steps:
             p.error(f"checkpoint step {start_step} is not less than requested steps {args.steps}")
@@ -231,6 +262,10 @@ def main():
                     {"role": "user", "content": "Problem:\n" + row["problem"] +
                      "\nCandidate solution:\n```python\n" + code +
                      "\n```\nWrite up to eight assert statements that pass on the correct solution and reveal bugs in the candidate."}]
+                feedback = None
+                if args.feedback != "standard":
+                    tester_prompt, feedback = add_coverage_feedback(
+                        tester_prompt, code, row["GT_test"][:2], args.feedback, tokenizer)
                 ta, tb, test_text = generate(models[1], tokenizer, tester_prompt, "cuda:1", args.max_tokens)
                 cr, tr, valid, mistakes, gt_passed, gt_total = score(code, row["GT_code"], row["GT_test"],
                     extract_asserts(test_text), mistake_book.get(key, []))
@@ -238,6 +273,8 @@ def main():
                 tester_samples.append((ta, tb, tr))
                 details.append({"question_id": key, "coder_reward": cr, "tester_reward": tr,
                                 "valid_tests": len(valid), "gt_passed": gt_passed, "gt_total": gt_total})
+                if feedback is not None:
+                    details[-1]["coverage_feedback"] = feedback
                 mistake_book.setdefault(key, [])
                 mistake_book[key] = list(dict.fromkeys(mistake_book[key] + mistakes))[:64]
         coder_norm = update(models[0], optimizers[0], coder_samples, "cuda:0")
@@ -251,9 +288,10 @@ def main():
         if args.require_both_gradients and step + 1 == args.steps:
             assert any(json.loads(line)["coder_grad_norm"] > 0 for line in log_path.read_text().splitlines())
             assert any(json.loads(line)["tester_grad_norm"] > 0 for line in log_path.read_text().splitlines())
-        if (step + 1) % args.checkpoint_every == 0 or step + 1 == args.steps:
-            save_checkpoint(args.output, step + 1, models, optimizers, tokenizer, mistake_book)
-        if step + 1 == args.steps:
+        if not args.no_checkpoints and ((step + 1) % args.checkpoint_every == 0 or step + 1 == args.steps):
+            save_checkpoint(args.output, step + 1, models, optimizers, tokenizer,
+                            mistake_book, args.feedback)
+        if not args.no_checkpoints and step + 1 == args.steps:
             for name, model in zip(("coder", "tester"), models):
                 model.save_pretrained(args.output / f"{name}-step-{step+1}", safe_serialization=True)
             tokenizer.save_pretrained(args.output / "tokenizer")

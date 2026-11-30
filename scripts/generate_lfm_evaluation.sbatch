@@ -14,4 +14,4 @@ source scripts/activate.sh lfm
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 WANDB_MODE=disabled
 python scripts/check_quota.py
 nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv
-python -u scripts/generate_lfm_evaluation.py "${1:?small or full}"
+python -u scripts/generate_lfm_evaluation.py "${1:?small, full, or humaneval}"

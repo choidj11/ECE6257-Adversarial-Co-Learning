@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Download pinned project assets; refuse any cache outside this project."""
+import argparse
 import json
 import os
 import subprocess
@@ -20,6 +21,12 @@ ASSETS = [
     ("dataset", "openai/openai_humaneval", "7dce6050a7d6d172f3cc5c32aa97f52fa1a2e544", "data/HumanEval"),
     ("dataset", "bigcode/bigcodebench", "b74c0d0bf70d2c0bc459be537895cca163007f1a", "data/BigCodeBench"),
 ]
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--human-eval-only", action="store_true",
+                    help="Download only the pinned HumanEval dataset.")
+args = parser.parse_args()
+if args.human_eval_only:
+    ASSETS = [asset for asset in ASSETS if asset[3] == "data/HumanEval"]
 manifest_path = ROOT / "artifacts/setup/assets.json"
 manifest = {"updated_at": None, "assets": []}
 if manifest_path.exists():
@@ -59,10 +66,11 @@ for kind, repo, revision, relative in ASSETS:
             "bytes": sum(p.stat().st_size for p in files), "state": "downloaded"})
     print(f"Finished {repo}: {len(files)} files", flush=True)
 
-for repo, relative, source in [
+external_assets = [
     ("Code-A1", "data/Code-A1", "external/Code-A1/Code-A1/code/rl"),
     ("UnLeakedTestBench", "data/UnLeakedTestBench", "external/UnLeakedTestBench/datasets"),
-]:
+]
+for repo, relative, source in ([] if args.human_eval_only else external_assets):
     target = ROOT / source
     if repo == "Code-A1":
         for split in ("train_data", "val_data"):

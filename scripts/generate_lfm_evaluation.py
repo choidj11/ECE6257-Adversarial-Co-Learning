@@ -2,6 +2,7 @@
 """Resume inference without training; retain raw generations locally only."""
 import argparse
 from datetime import datetime,timezone
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -14,11 +15,20 @@ from transformers import AutoModelForCausalLM,AutoTokenizer,set_seed
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'artifacts/lfm3-evaluation'
 parser=argparse.ArgumentParser()
-parser.add_argument('stage',choices=['small','full'])
+parser.add_argument('stage',choices=['small','full','humaneval'])
 args=parser.parse_args()
-protocol=json.loads((OUT/'protocol.json').read_text())
 directory=OUT/args.stage
-selection=json.loads((directory/'selection.json').read_text())
+if args.stage=='humaneval':
+    published=json.loads((ROOT/'report/lfm3/summary.json').read_text())
+    protocol={**published['protocol'], 'model_id':published['model_id'],
+              'revision':published['model_revision']}
+    model_record=json.loads((OUT/'model-revision.json').read_text())
+    if model_record['revision']!=protocol['revision']:
+        raise ValueError('Downloaded model revision differs from the published inference protocol.')
+    directory.mkdir(parents=True,exist_ok=True)
+else:
+    protocol=json.loads((OUT/'protocol.json').read_text())
+    selection=json.loads((directory/'selection.json').read_text())
 if args.stage=='full':
     assert json.loads((OUT/'small/gate.json').read_text())['passed'],'Feasibility gate has not passed.'
 assert torch.cuda.is_available(),'Inference requires a GPU allocation.'
@@ -38,7 +48,8 @@ def records(path):
     return [json.loads(line) for line in path.read_text().splitlines() if line.strip()] if path.exists() else []
 
 
-for role in ('coder','tester'):
+roles=('coder',) if args.stage=='humaneval' else ('coder','tester')
+for role in roles:
     destination=directory/f'{role}-generations.jsonl'
     if args.stage=='full' and not destination.exists():
         cached=records(OUT/'small'/destination.name)
@@ -50,13 +61,14 @@ for role in ('coder','tester'):
     history={r['task_id']:r['output'] for r in existing if r['round']==1}
     if role=='coder':
         tasks=[]
-        for benchmark,folder,pattern,prompt_field in [
-            ('HumanEval','data/HumanEval/openai_humaneval','*.parquet','prompt'),
-            ('BigCodeBench','data/BigCodeBench/data','v0.1.4*.parquet','instruct_prompt')]:
+        benchmarks=[('HumanEval','data/HumanEval/openai_humaneval','*.parquet','prompt')]
+        if args.stage!='humaneval':
+            benchmarks.append(('BigCodeBench','data/BigCodeBench/data','v0.1.4*.parquet','instruct_prompt'))
+        for benchmark,folder,pattern,prompt_field in benchmarks:
             rows=pq.read_table(next((ROOT/folder).glob(pattern))).to_pylist()
             tasks.extend({'benchmark':benchmark,'task_id':r['task_id'],
                           'prompt':'Implement the requested Python function, including required imports. Return only the complete Python code inside a Python code block.\n'+r[prompt_field]}
-                         for r in rows if r['task_id'] in selection[benchmark])
+                         for r in rows if args.stage=='humaneval' or r['task_id'] in selection[benchmark])
     else:
         rows=json.loads((ROOT/'data/UnLeakedTestBench/ULT_Lite.jsonl').read_text())
         tasks=[{'benchmark':'ULT_Lite','task_id':str(r['task_id']),
@@ -112,10 +124,16 @@ for role in ('coder','tester'):
                 print(f'{args.stage} {role} round {round_index}: {len(done)}/{len(tasks)*rounds}',flush=True)
                 del outputs,inputs
     assert len(done)==len(tasks)*rounds
+    metadata={}
+    if args.stage=='humaneval':
+        assert done=={(task['task_id'],1) for task in tasks}, 'HumanEval output task IDs differ.'
+        metadata={'dataset_sha256':hashlib.sha256(next((ROOT/benchmarks[0][1]).glob('*.parquet')).read_bytes()).hexdigest(),
+                  'generations_sha256':hashlib.sha256(destination.read_bytes()).hexdigest(),
+                  'protocol':protocol}
     (directory/f'{role}-generation-meta.json').write_text(json.dumps({
         'completed_at':datetime.now(timezone.utc).isoformat(),'model':protocol['model_id'],
         'revision':protocol['revision'],'tasks':len(tasks),'rounds':rounds,
-        'stage':args.stage,'training_steps':0},indent=2)+'\n')
+        'stage':args.stage,'training_steps':0,**metadata},indent=2)+'\n')
 (directory/'generation-resources.json').write_text(json.dumps({
     'completed_at':datetime.now(timezone.utc).isoformat(),'slurm_job_id':os.environ['SLURM_JOB_ID'],
     'seconds':time.monotonic()-started,'gpu':torch.cuda.get_device_name(),
