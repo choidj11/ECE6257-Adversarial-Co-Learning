@@ -1,4 +1,15 @@
 """Build one deterministic coder context per problem for shared tester rollouts."""
+import ast
+
+
+def parseable_code(code):
+    if not code or code == "NotPython":
+        return False
+    try:
+        ast.parse(code)
+    except (SyntaxError, ValueError):
+        return False
+    return True
 
 
 def prepare_tester_contexts(rows, coder_texts, n, mode, extract_codes, tokenizer,
@@ -9,10 +20,19 @@ def prepare_tester_contexts(rows, coder_texts, n, mode, extract_codes, tokenizer
     if len(coder_texts) != len(rows) * n:
         raise ValueError("coder rollout count does not match problems * rollout_n")
 
-    # All n tester completions for a problem see the same first coder sample.
-    codes, _ = extract_codes([coder_texts[i * n] for i in range(len(rows))])
-    if len(codes) != len(rows):
+    # Use the first syntactically valid code in each existing coder rollout group.
+    # All n tester completions still share one candidate, without extra generation
+    # or selecting against the hidden ground-truth tests.
+    all_codes, _ = extract_codes(coder_texts)
+    if len(all_codes) != len(coder_texts):
         raise ValueError("code extraction returned the wrong number of candidates")
+    selected_indices = []
+    codes = []
+    for i in range(len(rows)):
+        group = all_codes[i * n:(i + 1) * n]
+        selected = next((j for j, code in enumerate(group) if parseable_code(code)), 0)
+        selected_indices.append(selected)
+        codes.append(group[selected])
 
     traces, feedback, feedback_lengths = [], [""] * len(rows), [0] * len(rows)
     if mode == "runtime":
@@ -37,6 +57,8 @@ def prepare_tester_contexts(rows, coder_texts, n, mode, extract_codes, tokenizer
         contexts.append(context)
     stats = {
         "tester_context": mode,
+        "feedback_candidate_nonfirst": sum(j > 0 for j in selected_indices),
+        "feedback_no_parseable_code": sum(not parseable_code(code) for code in codes),
         "feedback_tokens_mean": sum(feedback_lengths) / max(1, len(feedback_lengths)),
         "feedback_collection_errors": sum(bool(trace.get("error")) for trace in traces),
         "feedback_exception_rate": sum(any(s.get("kind") == "exception"
