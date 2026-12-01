@@ -32,9 +32,14 @@ def format_feedback(trace, variant, tokenizer, max_tokens=384):
         selected['missing_arcs']=trace.get('missing_arcs',[])[:12]
     if variant in ('E2','E3'):
         snapshots=trace.get('snapshots',[])
-        priority={'exception': 0, 'condition': 1, 'return': 2}
-        selected['runtime_values']=sorted(snapshots,
-            key=lambda entry: priority.get(entry.get('kind'), 3))[:4]
+        failures=[entry for entry in snapshots if entry.get('kind') == 'exception']
+        failed_probes={entry.get('probe') for entry in failures}
+        changed=sorted(trace.get('changes',[]),
+            key=lambda entry: (entry.get('probe') not in failed_probes,
+                               -entry.get('changes',0)))
+        context=[entry for entry in snapshots if entry.get('kind') != 'exception']
+        # Keep space for both the failure and the variable trajectory.
+        selected['runtime_values']=(failures[:2]+changed[:2]+context)[:4]
     if trace.get('error'):
         selected['collection_error']=trace['error']
     prefix='\n\nExecution feedback from fixed seed probes (line numbers refer to Buggy Code; expected test answers are withheld):\n'
