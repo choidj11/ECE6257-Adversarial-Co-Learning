@@ -49,6 +49,25 @@ class ContextTest(unittest.TestCase):
         self.assertEqual(stats["feedback_tokens_mean"], 3)
         self.assertEqual(stats["feedback_collection_errors"], 0)
 
+    def test_selects_first_parseable_code_without_using_test_results(self):
+        rollouts = ["NotPython", "def f(x):\n    return x + 1",
+                    "def g(:", "def g(x):\n    return x * 2"]
+        seen = []
+
+        def collect(codes, probes):
+            seen.extend(codes)
+            return [{"snapshots": [], "changes": []} for _ in codes]
+
+        contexts, stats = prepare_tester_contexts(
+            self.rows, rollouts, 2, "runtime", lambda texts: (texts, {}), Tokenizer(),
+            collect_batch=collect,
+            format_feedback=lambda *args: ("", 0))
+        self.assertEqual(seen, [rollouts[1], rollouts[3]])
+        self.assertIn(rollouts[1], contexts[0])
+        self.assertIn(rollouts[3], contexts[1])
+        self.assertEqual(stats["feedback_candidate_nonfirst"], 2)
+        self.assertEqual(stats["feedback_no_parseable_code"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()
