@@ -1,8 +1,9 @@
 # Runtime feedback experiment (Jack)
 
 This branch starts from `tianyou-lfm3-dual-llm` and leaves its default
-`--tester-context none` behavior intact. The other modes use the first sampled
-coder solution for each problem as a shared context for its eight tester
+`--tester-context none` behavior intact. The other modes use the first
+syntactically valid code among the existing coder samples for each problem as
+a shared context for its eight tester
 rollouts. Rewards, optimizer, training order, and the 8-by-8 evaluation grid
 are unchanged.
 
@@ -16,7 +17,8 @@ For `runtime`, the first two fixed KodCode GT tests are run on the candidate
 inside Sandbox Fusion. Their source and expected answers are never put in the
 tester prompt. The runtime summary is capped at 384 LFM3 tokenizer tokens.
 Each step logs feedback collection time, token count, failures, exception rate,
-and variable-change rate. Step 1 also saves two example tester contexts in
+variable-change rate, and how often the first coder sample was skipped or no
+parseable code was found. Step 1 also saves two example tester contexts in
 `samples_step1.json` for auditing. A failed collection is recorded; if all
 collections fail in a batch, training stops.
 
