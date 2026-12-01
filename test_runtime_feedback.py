@@ -66,7 +66,63 @@ class FeedbackTest(unittest.TestCase):
         self.assertEqual(condition['condition'], 'i >= 0')
         self.assertEqual(condition['locals']['i'], 1)
         self.assertEqual((error['index'], error['length']), (2, 2))
+        self.assertEqual(error['inputs'], {'items': [1, 2], 'i': 1})
+        self.assertEqual(error['probe'], 0)
         self.assertEqual(report['probe_outcomes'], ['IndexError'])
+
+    def test_loop_changes_and_late_failure(self):
+        fake = types.ModuleType('coverage')
+        fake.Coverage = FakeCoverage
+        source = ("def walk(items, fail=False):\n"
+                  "    i = 0\n"
+                  "    while i < len(items):\n"
+                  "        i += 1\n"
+                  "    if fail:\n"
+                  "        return items[i]\n"
+                  "    return i\n")
+        # Earlier returns fill the snapshot budget; the failing probe must survive.
+        tests = ['walk([1], True)' if n == 16 else 'walk([1])' for n in range(17)]
+        scope = {'SOURCE': source, 'TESTS': tests}
+        output = io.StringIO()
+        with tempfile.TemporaryDirectory() as directory:
+            old = os.getcwd()
+            try:
+                os.chdir(directory)
+                with mock.patch.dict(sys.modules, {'coverage': fake}):
+                    with contextlib.redirect_stdout(output):
+                        exec((ROOT / 'scripts/profile_probe.py').read_text(), scope)
+            finally:
+                os.chdir(old)
+        report = json.loads(output.getvalue().split('__A1_FEEDBACK__')[-1])
+        failure = next(s for s in report['snapshots']
+                       if s['kind'] == 'exception' and s['probe'] == 16)
+        self.assertEqual(failure['inputs'], {'items': [1], 'fail': True})
+        self.assertEqual((failure['index'], failure['length']), (1, 1))
+        change = next(s for s in report['changes']
+                      if s['probe'] == 16 and s['variable'] == 'i')
+        self.assertEqual((change['first'], change['last'], change['changes']), (0, 1, 1))
+
+    def test_for_loop_variable_changes(self):
+        fake = types.ModuleType('coverage')
+        fake.Coverage = FakeCoverage
+        source = ("def count(items):\n"
+                  "    for i in range(len(items)):\n"
+                  "        seen = i\n"
+                  "    return seen\n")
+        scope = {'SOURCE': source, 'TESTS': ['count([1, 2, 3])']}
+        output = io.StringIO()
+        with tempfile.TemporaryDirectory() as directory:
+            old = os.getcwd()
+            try:
+                os.chdir(directory)
+                with mock.patch.dict(sys.modules, {'coverage': fake}):
+                    with contextlib.redirect_stdout(output):
+                        exec((ROOT / 'scripts/profile_probe.py').read_text(), scope)
+            finally:
+                os.chdir(old)
+        report = json.loads(output.getvalue().split('__A1_FEEDBACK__')[-1])
+        change = next(s for s in report['changes'] if s['variable'] == 'i')
+        self.assertEqual((change['first'], change['last']), (0, 2))
 
     def test_exception_kept_before_return_snapshots(self):
         sandbox = types.ModuleType('sandbox_fusion')
@@ -81,12 +137,14 @@ class FeedbackTest(unittest.TestCase):
             from execution_feedback import format_feedback
         trace = {'snapshots': [
             *[{'kind': 'return', 'line': n, 'return': n} for n in range(10)],
-            {'kind': 'exception', 'line': 12, 'error': 'IndexError',
+            {'kind': 'exception', 'probe': 1, 'line': 12, 'error': 'IndexError',
              'index': 2, 'length': 2},
-        ]}
+        ], 'changes': [{'kind': 'change', 'probe': 1, 'variable': 'i',
+                        'first': 0, 'last': 2, 'changes': 2}]}
         feedback, count = format_feedback(trace, 'E2', Tokenizer(), max_tokens=384)
         self.assertIn('IndexError', feedback)
         self.assertIn('"length":2', feedback)
+        self.assertIn('"variable":"i"', feedback)
         self.assertLessEqual(count, 384)
 
 
