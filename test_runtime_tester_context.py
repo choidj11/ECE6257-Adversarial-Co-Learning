@@ -1,0 +1,54 @@
+import sys
+from pathlib import Path
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "scripts"))
+from runtime_tester_context import prepare_tester_contexts
+
+
+class Tokenizer:
+    def encode(self, text, add_special_tokens=False):
+        return text.split()
+
+
+class ContextTest(unittest.TestCase):
+    def setUp(self):
+        self.rows = [{"GT_test": ["assert f(1) == 99", "assert f(2) == 88"]},
+                     {"GT_test": ["assert g(3) == 77"]}]
+        self.rollouts = ["first coder A", "second coder A", "first coder B", "second coder B"]
+
+    def test_code_control_uses_first_sample_without_oracles(self):
+        contexts, stats = prepare_tester_contexts(
+            self.rows, self.rollouts, 2, "code", lambda texts: (texts, {}), Tokenizer())
+        self.assertIn("first coder A", contexts[0])
+        self.assertNotIn("second coder A", contexts[0])
+        self.assertIn("first coder B", contexts[1])
+        self.assertNotIn("assert f(1)", contexts[0])
+        self.assertEqual(stats["tester_context"], "code")
+        self.assertEqual(stats["feedback_tokens_mean"], 0)
+
+    def test_runtime_collects_fixed_probes_without_sharing_expected_answers(self):
+        seen = []
+
+        def collect(codes, probes):
+            seen.append((codes, probes))
+            return [{"snapshots": [{"kind": "exception", "error": "IndexError"}]},
+                    {"snapshots": []}]
+
+        def format_one(trace, variant, tokenizer, limit):
+            self.assertEqual((variant, limit), ("E2", 384))
+            return "\nRuntime: " + str(len(trace["snapshots"])), 3
+
+        contexts, stats = prepare_tester_contexts(
+            self.rows, self.rollouts, 2, "runtime", lambda texts: (texts, {}), Tokenizer(),
+            collect_batch=collect, format_feedback=format_one)
+        self.assertEqual(seen[0][0], ["first coder A", "first coder B"])
+        self.assertEqual(seen[0][1], [self.rows[0]["GT_test"], self.rows[1]["GT_test"]])
+        self.assertIn("Runtime: 1", contexts[0])
+        self.assertNotIn("99", contexts[0])
+        self.assertEqual(stats["feedback_tokens_mean"], 3)
+        self.assertEqual(stats["feedback_collection_errors"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

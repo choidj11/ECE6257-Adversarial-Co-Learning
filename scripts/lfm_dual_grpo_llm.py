@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Coder + tester GRPO for LiquidAI/LFM3-1.7B with the Code-A1 acg_llm reward, shared black-box tests.
+"""Coder + tester GRPO for LiquidAI/LFM3-1.7B with the Code-A1 acg_llm reward.
 
 Per problem and step: the coder samples n codes, the tester samples n test sets from the *question only*
-(no code in its prompt), and every code is run against every test set (n x n results). Everything else is
+(no code in its prompt) by default. Optional code/runtime context uses the first coder sample per problem;
+all n tester samples share that prompt. Every code is run against every test set (n x n results). The reward is
 Code-A1's acg_llm:
 
   * tests are validated against GT_code (expected values are re-filled from GT_code, duplicates and
@@ -14,7 +15,7 @@ Code-A1's acg_llm:
   * Mistake Book update with Code-A1 reward.update_mistake_book (MistakeBook class copied verbatim from
     trainer_a1.py via ast).
 
-Deviation from Code-A1: tester is black-box (Code-A1 puts one specific code in the tester prompt and samples n
+Default deviation from Code-A1: tester is black-box (Code-A1 puts one specific code in the tester prompt and samples n
 test sets per code, n*n tester rollouts per problem, then trains on one code's n of them). Here the tester
 generates n per problem and trains on all n.
 
@@ -46,6 +47,7 @@ from pathlib import Path
 from typing import List
 
 from lfm_grpo_gt import A1, MODEL, ROOT, TRAIN
+from runtime_tester_context import prepare_tester_contexts
 
 TESTER_SYSTEM = "You are a helpful test case generation assistant."
 # Code-A1's non-SFT tester prompt (trainer_a1.py) with the Buggy Code section removed (black-box).
@@ -85,11 +87,11 @@ def load_mistake_book_class():
     return ns["MistakeBook"]
 
 
-def tester_messages(row):
+def tester_messages(row, context=""):
     info = row["extra_info"]
     return [{"role": "system", "content": TESTER_SYSTEM},
             {"role": "user", "content": TESTER_USER.format(question=row["clean_description"],
-                                                           signature=info["function_declaration"])}]
+                                                           signature=info["function_declaration"]) + context}]
 
 
 def dual_rewards(rows, coder_texts, tester_texts, n, mistake_book):
@@ -394,7 +396,13 @@ def main():
     ap.add_argument("--max-completion-length", type=int, default=1024)
     ap.add_argument("--micro-batch", type=int, default=16)
     ap.add_argument("--vllm-mem", type=float, default=0.3)
+    ap.add_argument("--tester-context", choices=("none", "code", "runtime"), default="none",
+                    help="none reproduces the black-box baseline; code is the context control")
+    ap.add_argument("--feedback-probes", type=int, default=2)
+    ap.add_argument("--feedback-tokens", type=int, default=384)
     args = ap.parse_args()
+    if args.feedback_probes < 1 or args.feedback_tokens < 1:
+        ap.error("feedback-probes and feedback-tokens must be positive")
     for k, v in (("RANK", "0"), ("LOCAL_RANK", "0"), ("WORLD_SIZE", "1"), ("MASTER_ADDR", "127.0.0.1"),
                  ("MASTER_PORT", str(29500 + os.getpid() % 1000))):
         os.environ.setdefault(k, v)
@@ -411,8 +419,14 @@ def main():
     ckpt_dir.mkdir(parents=True, exist_ok=True)
     protocol = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(args).items()
                 if k not in ("output", "stop_after_step", "save_at", "keep", "eval_every", "micro_batch")}
+    if args.tester_context == "none":
+        for key in ("tester_context", "feedback_probes", "feedback_tokens"):
+            protocol.pop(key)
     protocol.update(model=str(MODEL), question_ids=[r["extra_info"]["question_id"] for r in rows],
-                    reward="Code-A1 acg_llm, alpha 0.5, black-box tester, shared n x n grid, Mistake Book",
+                    reward="Code-A1 acg_llm, alpha 0.5, " +
+                           ("black-box tester" if args.tester_context == "none" else
+                            f"{args.tester_context}-context tester") +
+                           ", shared n x n grid, Mistake Book",
                     precision="fp32 master+AdamW, bf16 autocast")
     proto_path = out / "protocol.json"
     if proto_path.exists():
@@ -485,6 +499,19 @@ def main():
         batch = [rows[k] for k in idx]
         cp, tp = [coder_prompts[k] for k in idx], [tester_prompts[k] for k in idx]
         c_comp, c_lp, c_txt, c_tr = engine.generate(coder, cp, n, args.max_completion_length)
+        feedback_stats, feedback_seconds, contexts = {}, 0.0, []
+        if args.tester_context != "none":
+            tf = time.time()
+            contexts, feedback_stats = prepare_tester_contexts(
+                batch, c_txt, n, args.tester_context, A1.extract_code_from_response, tok,
+                probes_per_problem=args.feedback_probes,
+                max_feedback_tokens=args.feedback_tokens)
+            if args.tester_context == "runtime" and feedback_stats["feedback_collection_errors"] == len(batch):
+                raise RuntimeError("all runtime feedback collections failed; stopping the experiment")
+            tp = [encode(tester_messages(row, context)) for row, context in zip(batch, contexts)]
+            if any(len(prompt) + args.max_completion_length > 4096 for prompt in tp):
+                raise ValueError("tester prompt plus completion exceeds the 4096-token vLLM context")
+            feedback_seconds = time.time() - tf
         t_comp, t_lp, t_txt, t_tr = engine.generate(tester, tp, n, args.max_completion_length)
         t_gen = time.time()
         coder_r, tester_r, rstats = dual_rewards(batch, c_txt, t_txt, n, mistake_book)
@@ -497,7 +524,8 @@ def main():
         t_end = time.time()
         mean = lambda x: sum(x) / len(x)
         log(event="step", step=step, seconds=t_end - t0, gen_seconds=t_gen - t0, reward_seconds=t_rew - t_gen,
-            train_seconds=t_end - t_rew, max_mem_gib=torch.cuda.max_memory_allocated() / 2**30,
+            train_seconds=t_end - t_rew, feedback_seconds=feedback_seconds,
+            **feedback_stats, max_mem_gib=torch.cuda.max_memory_allocated() / 2**30,
             device_mem_gib=devmem.take(), micro_batch=args.micro_batch,
             question_ids=[r["extra_info"]["question_id"] for r in batch],
             coder={"reward": mean(coder_r), "zero_std_groups": c_zero, "length": mean([len(c) for c in c_comp]),
@@ -507,9 +535,12 @@ def main():
             **rstats)
         torch.cuda.reset_peak_memory_stats()
         if step == 1:
-            (out / "samples_step1.json").write_text(json.dumps(
-                {"coder": c_txt[:2], "tester": t_txt[:2], "coder_reward": coder_r[:2], "tester_reward": tester_r[:2]},
-                indent=1))
+            samples = {"coder": c_txt[:2], "tester": t_txt[:2],
+                       "coder_reward": coder_r[:2], "tester_reward": tester_r[:2]}
+            if contexts:
+                samples["tester_contexts"] = contexts[:2]
+                samples["feedback_stats"] = feedback_stats
+            (out / "samples_step1.json").write_text(json.dumps(samples, indent=1))
         stop = args.stop_after_step is not None and step >= args.stop_after_step
         if args.eval_every and (step % args.eval_every == 0 or step == args.max_steps):
             run_eval(step)

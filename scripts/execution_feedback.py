@@ -31,10 +31,18 @@ def format_feedback(trace, variant, tokenizer, max_tokens=384):
         selected['covered_arcs']=trace.get('covered_arcs',[])[:12]
         selected['missing_arcs']=trace.get('missing_arcs',[])[:12]
     if variant in ('E2','E3'):
-        selected['runtime_values']=trace.get('snapshots',[])[:4]
+        snapshots=trace.get('snapshots',[])
+        failures=[entry for entry in snapshots if entry.get('kind') == 'exception']
+        failed_probes={entry.get('probe') for entry in failures}
+        changed=sorted(trace.get('changes',[]),
+            key=lambda entry: (entry.get('probe') not in failed_probes,
+                               -entry.get('changes',0)))
+        context=[entry for entry in snapshots if entry.get('kind') != 'exception']
+        # Keep space for both the failure and the variable trajectory.
+        selected['runtime_values']=(failures[:2]+changed[:2]+context)[:4]
     if trace.get('error'):
         selected['collection_error']=trace['error']
-    prefix='\n\nExecution feedback from fixed seed probes (line numbers refer to Buggy Code; expected test answers are withheld):\n'
+    prefix='\n\nExecution feedback from fixed probes (line numbers refer to Candidate code; expected test answers are withheld):\n'
     while True:
         text=prefix+json.dumps(selected,separators=(',',':'),ensure_ascii=True)
         tokens=len(tokenizer.encode(text,add_special_tokens=False))
