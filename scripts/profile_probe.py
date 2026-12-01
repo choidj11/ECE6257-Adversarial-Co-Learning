@@ -3,8 +3,10 @@
 Coverage traces branch arcs; the independent profiler records bounded function
 return-time locals. Only the candidate's frames are exposed, never test frames.
 """
+import ast
 import coverage
 import json
+import math
 from pathlib import Path
 import sys
 
@@ -12,6 +14,8 @@ import sys
 def limited_value(value, depth=0):
     kind = type(value)
     if kind in (str, int, float, bool, type(None)):
+        if kind is float and not math.isfinite(value):
+            return str(value)
         return value[:64] if kind is str else value
     if depth < 2 and kind in (list, tuple):
         return [limited_value(v, depth+1) for v in value[:6]]
@@ -24,20 +28,94 @@ def limited_value(value, depth=0):
 filename = str(Path('candidate.py').resolve())
 Path(filename).write_text(SOURCE)
 snapshots = []
+source_lines = SOURCE.splitlines()
+try:
+    tree = ast.parse(SOURCE)
+except SyntaxError:
+    tree = ast.parse('')
+conditions = {}
+subscripts = {}
+for node in ast.walk(tree):
+    if isinstance(node, (ast.If, ast.While, ast.IfExp)):
+        test = node.test
+        conditions[node.lineno] = ((ast.get_source_segment(SOURCE, test) or '')[:120],
+                                   [n.id for n in ast.walk(test) if isinstance(n, ast.Name)])
+    if isinstance(node, ast.Subscript):
+        subscripts.setdefault(node.lineno, []).append(node)
+
+
+def selected_locals(frame, names=None):
+    values = frame.f_locals
+    keys = [key for key in (names if names is not None else values)
+            if key in values and not key.startswith('_')]
+    return {key: limited_value(values[key]) for key in keys[:6]}
+
+
+def names_on_line(line):
+    try:
+        node = ast.parse(line.strip())
+    except SyntaxError:
+        return []
+    return list(dict.fromkeys(n.id for n in ast.walk(node) if isinstance(n, ast.Name)))
+
+
+def index_context(frame):
+    """Read simple name-based subscripts only; never execute candidate expressions."""
+    def safe_index(node):
+        if isinstance(node, ast.Name):
+            value = frame.f_locals.get(node.id)
+            return value if type(value) is int else None
+        if isinstance(node, ast.Constant) and type(node.value) is int:
+            return node.value
+        if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Add, ast.Sub)):
+            left, right = safe_index(node.left), safe_index(node.right)
+            if left is not None and right is not None:
+                return left + right if isinstance(node.op, ast.Add) else left - right
+        return None
+
+    for node in subscripts.get(frame.f_lineno, []):
+        if not isinstance(node.value, ast.Name):
+            continue
+        container = frame.f_locals.get(node.value.id)
+        if type(container) not in (list, tuple, str, dict):
+            continue
+        entry = {'container': node.value.id, 'length': len(container)}
+        index = safe_index(node.slice)
+        if index is not None:
+            entry['index'] = index
+        return entry
+    return {}
 
 
 def observe(frame, event, value):
-    if event == 'return' and frame.f_code.co_filename == filename and frame.f_code.co_name != '<module>':
-        if len(snapshots) < 16:
-            snapshots.append({'function':frame.f_code.co_name, 'line':frame.f_lineno,
-                              'locals':{k:limited_value(v) for k,v in list(frame.f_locals.items())[:6]
-                                        if not k.startswith('_')},
-                              'return':limited_value(value)})
+    if frame.f_code.co_filename != filename or frame.f_code.co_name == '<module>':
+        return observe
+    line = frame.f_lineno
+    if event == 'line' and line in conditions and len(snapshots) < 12:
+        # A pre-evaluation snapshot explains which values led to the covered arc.
+        if not any(s.get('kind') == 'condition' and s['line'] == line for s in snapshots):
+            snapshots.append({'kind': 'condition', 'function': frame.f_code.co_name,
+                              'line': line, 'condition': conditions[line][0],
+                              'locals': selected_locals(frame, conditions[line][1])})
+    elif event == 'exception' and len(snapshots) < 16:
+        error = value[1]
+        line_text = source_lines[line-1] if 1 <= line <= len(source_lines) else ''
+        entry = {'kind': 'exception', 'function': frame.f_code.co_name,
+                 'line': line, 'error': type(error).__name__,
+                 'locals': selected_locals(frame, names_on_line(line_text))}
+        if isinstance(error, IndexError):
+            entry.update(index_context(frame))
+        snapshots.append(entry)
+    elif event == 'return' and len(snapshots) < 16:
+        snapshots.append({'kind': 'return', 'function': frame.f_code.co_name,
+                          'line': line, 'locals': selected_locals(frame),
+                          'return': limited_value(value)})
+    return observe
 
 
 cov = coverage.Coverage(branch=True, data_file=None, config_file=False, include=[filename])
 cov.start()
-sys.setprofile(observe)
+sys.settrace(observe)
 outcomes=[]
 for test in TESTS:
     namespace = {'__name__':'candidate'}
@@ -47,7 +125,7 @@ for test in TESTS:
         outcomes.append('passed')
     except BaseException as error:
         outcomes.append(type(error).__name__)
-sys.setprofile(None)
+sys.settrace(None)
 cov.stop()
 try:
     analysis = cov._analyze(filename)
