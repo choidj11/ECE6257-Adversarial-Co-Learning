@@ -30,6 +30,8 @@ Path(filename).write_text(SOURCE)
 snapshots = []
 changes = {}
 initial_args = {}
+executed_arcs = set()
+last_line = {}
 probe_index = -1
 source_lines = SOURCE.splitlines()
 try:
@@ -117,19 +119,25 @@ def observe(frame, event, value):
         return observe
     line = frame.f_lineno
     if event == 'call':
+        last_line[frame] = -frame.f_code.co_firstlineno
         if len(initial_args) < 32:
             count = frame.f_code.co_argcount + frame.f_code.co_kwonlyargcount
             initial_args[frame] = selected_locals(frame, frame.f_code.co_varnames[:count])
-    elif event == 'line' and line in conditions:
-        track_changes(frame, line)
-        # The first visit still gives context for conditions without changing variables.
-        if len(snapshots) < 12 and not any(
-                s.get('kind') == 'condition' and s['line'] == line
-                and s['function'] == frame.f_code.co_name for s in snapshots):
-            snapshots.append({'kind': 'condition', 'probe': probe_index,
-                              'function': frame.f_code.co_name, 'line': line,
-                              'condition': conditions[line][0],
-                              'locals': selected_locals(frame, conditions[line][1])})
+    elif event == 'line':
+        previous = last_line.get(frame)
+        if previous is not None:
+            executed_arcs.add((previous, line))
+        last_line[frame] = line
+        if line in conditions:
+            track_changes(frame, line)
+            # The first visit still gives context for conditions without changing variables.
+            if len(snapshots) < 12 and not any(
+                    s.get('kind') == 'condition' and s['line'] == line
+                    and s['function'] == frame.f_code.co_name for s in snapshots):
+                snapshots.append({'kind': 'condition', 'probe': probe_index,
+                                  'function': frame.f_code.co_name, 'line': line,
+                                  'condition': conditions[line][0],
+                                  'locals': selected_locals(frame, conditions[line][1])})
     elif event == 'exception':
         error = value[1]
         line_text = source_lines[line-1] if 1 <= line <= len(source_lines) else ''
@@ -157,6 +165,9 @@ def observe(frame, event, value):
                           'return': limited_value(value)})
     if event == 'return':
         initial_args.pop(frame, None)
+        previous = last_line.pop(frame, None)
+        if previous is not None:
+            executed_arcs.add((previous, -frame.f_code.co_firstlineno))
     return observe
 
 
@@ -179,11 +190,15 @@ try:
     analysis = cov._analyze(filename)
     stats = analysis.branch_stats()
     branch_lines = set(stats)
+    possible_arcs = set(analysis.arcs_executed) | set(analysis.arcs_missing())
+    possible_branch_arcs = {arc for arc in possible_arcs if arc[0] in branch_lines}
+    covered_branch_arcs = possible_branch_arcs & executed_arcs
     result = {'branch_total':sum(v[0] for v in stats.values()),
-              'branch_covered':sum(v[1] for v in stats.values()),
-              'covered_arcs':[list(a) for a in analysis.arcs_executed if a[0] in branch_lines],
-              'missing_arcs':[list(a) for a in analysis.arcs_missing() if a[0] in branch_lines],
-              'line_total':len(analysis.statements),'line_covered':len(analysis.executed),
+              'branch_covered':len(covered_branch_arcs),
+              'covered_arcs':[list(a) for a in sorted(covered_branch_arcs)],
+              'missing_arcs':[list(a) for a in sorted(possible_branch_arcs - covered_branch_arcs)],
+              'line_total':len(analysis.statements),
+              'line_covered':len({line for _, line in executed_arcs if line in analysis.statements}),
               'snapshots':snapshots,
               'changes':[item for item in changes.values() if item['changes']],
               'probe_outcomes':outcomes}
