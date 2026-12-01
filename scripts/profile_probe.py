@@ -1,7 +1,7 @@
 """Embedded in an isolated execution request with SOURCE and TESTS supplied.
 
-Coverage traces branch arcs; the independent profiler records bounded function
-return-time locals. Only the candidate's frames are exposed, never test frames.
+Coverage traces branch arcs; the independent profiler records bounded candidate
+conditions, value changes, failures, and returns without exposing test frames.
 """
 import ast
 import coverage
@@ -28,6 +28,9 @@ def limited_value(value, depth=0):
 filename = str(Path('candidate.py').resolve())
 Path(filename).write_text(SOURCE)
 snapshots = []
+changes = {}
+initial_args = {}
+probe_index = -1
 source_lines = SOURCE.splitlines()
 try:
     tree = ast.parse(SOURCE)
@@ -36,10 +39,13 @@ except SyntaxError:
 conditions = {}
 subscripts = {}
 for node in ast.walk(tree):
-    if isinstance(node, (ast.If, ast.While, ast.IfExp)):
-        test = node.test
+    if isinstance(node, (ast.If, ast.While, ast.IfExp, ast.For)):
+        test = node.iter if isinstance(node, ast.For) else node.test
+        names = [n.id for n in ast.walk(test) if isinstance(n, ast.Name)]
+        if isinstance(node, ast.For):
+            names = [n.id for n in ast.walk(node.target) if isinstance(n, ast.Name)] + names
         conditions[node.lineno] = ((ast.get_source_segment(SOURCE, test) or '')[:120],
-                                   [n.id for n in ast.walk(test) if isinstance(n, ast.Name)])
+                                   names)
     if isinstance(node, ast.Subscript):
         subscripts.setdefault(node.lineno, []).append(node)
 
@@ -87,29 +93,70 @@ def index_context(frame):
     return {}
 
 
+def track_changes(frame, line):
+    """Keep first/last values and a change count, without storing a full trace."""
+    for name in dict.fromkeys(conditions[line][1]):
+        if name not in frame.f_locals or name.startswith('_'):
+            continue
+        key = (probe_index, frame.f_code.co_name, line, name)
+        if key not in changes and len(changes) >= 24:
+            changes.pop(next(iter(changes)))
+        current = limited_value(frame.f_locals[name])
+        if key not in changes:
+            changes[key] = {'kind': 'change', 'probe': probe_index,
+                            'function': frame.f_code.co_name, 'line': line,
+                            'variable': name, 'first': current, 'last': current,
+                            'changes': 0}
+        elif current != changes[key]['last']:
+            changes[key]['last'] = current
+            changes[key]['changes'] += 1
+
+
 def observe(frame, event, value):
     if frame.f_code.co_filename != filename or frame.f_code.co_name == '<module>':
         return observe
     line = frame.f_lineno
-    if event == 'line' and line in conditions and len(snapshots) < 12:
-        # A pre-evaluation snapshot explains which values led to the covered arc.
-        if not any(s.get('kind') == 'condition' and s['line'] == line for s in snapshots):
-            snapshots.append({'kind': 'condition', 'function': frame.f_code.co_name,
-                              'line': line, 'condition': conditions[line][0],
+    if event == 'call':
+        if len(initial_args) < 32:
+            count = frame.f_code.co_argcount + frame.f_code.co_kwonlyargcount
+            initial_args[frame] = selected_locals(frame, frame.f_code.co_varnames[:count])
+    elif event == 'line' and line in conditions:
+        track_changes(frame, line)
+        # The first visit still gives context for conditions without changing variables.
+        if len(snapshots) < 12 and not any(
+                s.get('kind') == 'condition' and s['line'] == line
+                and s['function'] == frame.f_code.co_name for s in snapshots):
+            snapshots.append({'kind': 'condition', 'probe': probe_index,
+                              'function': frame.f_code.co_name, 'line': line,
+                              'condition': conditions[line][0],
                               'locals': selected_locals(frame, conditions[line][1])})
-    elif event == 'exception' and len(snapshots) < 16:
+    elif event == 'exception':
         error = value[1]
         line_text = source_lines[line-1] if 1 <= line <= len(source_lines) else ''
-        entry = {'kind': 'exception', 'function': frame.f_code.co_name,
+        entry = {'kind': 'exception', 'probe': probe_index,
+                 'function': frame.f_code.co_name,
                  'line': line, 'error': type(error).__name__,
+                 'inputs': initial_args.get(frame, {}),
                  'locals': selected_locals(frame, names_on_line(line_text))}
         if isinstance(error, IndexError):
             entry.update(index_context(frame))
-        snapshots.append(entry)
+        elif isinstance(error, KeyError) and error.args:
+            entry['missing_key'] = limited_value(error.args[0])
+        if len(snapshots) >= 16:
+            # A late failure is more useful than an earlier return or condition.
+            victim = next((i for i in range(len(snapshots)-1, -1, -1)
+                           if snapshots[i]['kind'] != 'exception'), None)
+            if victim is not None:
+                snapshots.pop(victim)
+        if len(snapshots) < 16:
+            snapshots.append(entry)
     elif event == 'return' and len(snapshots) < 16:
-        snapshots.append({'kind': 'return', 'function': frame.f_code.co_name,
+        snapshots.append({'kind': 'return', 'probe': probe_index,
+                          'function': frame.f_code.co_name,
                           'line': line, 'locals': selected_locals(frame),
                           'return': limited_value(value)})
+    if event == 'return':
+        initial_args.pop(frame, None)
     return observe
 
 
@@ -117,7 +164,8 @@ cov = coverage.Coverage(branch=True, data_file=None, config_file=False, include=
 cov.start()
 sys.settrace(observe)
 outcomes=[]
-for test in TESTS:
+for probe_index, test in enumerate(TESTS):
+    initial_args.clear()
     namespace = {'__name__':'candidate'}
     try:
         exec(compile(SOURCE, filename, 'exec'), namespace)
@@ -136,7 +184,11 @@ try:
               'covered_arcs':[list(a) for a in analysis.arcs_executed if a[0] in branch_lines],
               'missing_arcs':[list(a) for a in analysis.arcs_missing() if a[0] in branch_lines],
               'line_total':len(analysis.statements),'line_covered':len(analysis.executed),
-              'snapshots':snapshots,'probe_outcomes':outcomes}
+              'snapshots':snapshots,
+              'changes':[item for item in changes.values() if item['changes']],
+              'probe_outcomes':outcomes}
 except Exception as error:
-    result={'error':type(error).__name__,'snapshots':snapshots,'probe_outcomes':outcomes}
+    result={'error':type(error).__name__,'snapshots':snapshots,
+            'changes':[item for item in changes.values() if item['changes']],
+            'probe_outcomes':outcomes}
 print('__A1_FEEDBACK__'+json.dumps(result, allow_nan=False, default=str))
