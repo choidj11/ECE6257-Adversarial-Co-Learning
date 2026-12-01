@@ -40,6 +40,42 @@ class FakeCoverage:
 
 
 class FeedbackTest(unittest.TestCase):
+    def test_branch_arcs_survive_profile_trace(self):
+        class BranchAnalysis(FakeAnalysis):
+            statements = {1, 2, 3, 4, 5}
+
+            def branch_stats(self):
+                return {3: (2, 0)}
+
+            def arcs_missing(self):
+                return [(3, 4), (3, 5)]
+
+        class BranchCoverage(FakeCoverage):
+            def _analyze(self, filename):
+                return BranchAnalysis()
+
+        fake = types.ModuleType('coverage')
+        fake.Coverage = BranchCoverage
+        source = ("def pick(items):\n"
+                  "    i = 0\n"
+                  "    while i < len(items):\n"
+                  "        i += 1\n"
+                  "    return items[i]\n")
+        output = io.StringIO()
+        with tempfile.TemporaryDirectory() as directory:
+            old = os.getcwd()
+            try:
+                os.chdir(directory)
+                with mock.patch.dict(sys.modules, {'coverage': fake}):
+                    with contextlib.redirect_stdout(output):
+                        exec((ROOT / 'scripts/profile_probe.py').read_text(),
+                             {'SOURCE': source, 'TESTS': ['pick([1, 2])']})
+            finally:
+                os.chdir(old)
+        report = json.loads(output.getvalue().split('__A1_FEEDBACK__')[-1])
+        self.assertEqual((report['branch_covered'], report['branch_total']), (2, 2))
+        self.assertEqual(report['covered_arcs'], [[3, 4], [3, 5]])
+
     def test_condition_and_index_error(self):
         fake = types.ModuleType('coverage')
         fake.Coverage = FakeCoverage
