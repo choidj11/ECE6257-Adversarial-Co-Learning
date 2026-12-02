@@ -363,6 +363,11 @@ def save_checkpoint(ckpt_dir, step, coder, tester, mistake_book, keep):
     d = ckpt_dir / f"step-{step}"
     if d.exists():
         shutil.rmtree(d)
+    # Low quota: remove the previous control checkpoint before writing its replacement.
+    if os.environ.get("A1_LOW_SPACE_CKPT") == "1" and keep == 1:
+        for previous in ckpt_dir.glob("step-*"):
+            if previous != d:
+                shutil.rmtree(previous)
     for pol in (coder, tester):
         pol.model.save_pretrained(d / pol.name, safe_serialization=True)
         for f in MODEL.glob("*"):  # tokenizer, chat template, remote-code files for standalone loading
