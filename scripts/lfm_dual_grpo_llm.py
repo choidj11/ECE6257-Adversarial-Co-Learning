@@ -25,9 +25,15 @@ clip 0.2 / 0.28, k3 KL beta 0.001 against a frozen copy of the base model, vLLM 
 weights and moments with bf16 autocast, gradient checkpointing. Both models share one colocated vLLM engine
 (sleep mode level 2): before each generation the engine is loaded with that model's current weights.
 
-Held-out eval runs in-process on the same engine every --eval-every steps (plus step 0 and the last step),
-with the protocol of lfm_eval_vllm.py: Jack's 64 tasks, greedy pass@1, and 8 samples (T 0.7, top-p 0.95,
-seed 2026) for sampled pass@1 / pass@8, 1024 tokens. Device memory (all processes, incl. vLLM) is sampled
+--no-tester trains the coder alone with Code-A1's acg_gt reward (fraction of KodCode GT tests passed,
+lfm_grpo_gt.acg_gt_reward), everything else unchanged: the control for the tester's contribution.
+
+Held-out eval runs in-process on the same engine every --eval-every steps (plus step 0 and the last step):
+greedy pass@1, and 8 samples (T 0.7, top-p 0.95, seed 2026) for sampled pass@1 / pass@8, 1024 tokens, scored
+with the corrected harness of lfm_eval_full_val.py (check(candidate) is called; 4 MB / 20 s limits).
+--eval-set full (default) uses all 542 HumanEval+/MBPP+ tasks and also reports the 64-task subset;
+--eval-set held64 uses only Jack's 64 tasks. Runs before 2026-11-30 used a harness that never called
+check(candidate); their eval/ numbers are not comparable (see LFM3_FULL_VAL_EVAL.md). Device memory (all processes, incl. vLLM) is sampled
 through NVML and logged per step as device_mem_gib.
 """
 import argparse
@@ -45,7 +51,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import List
 
-from lfm_grpo_gt import A1, MODEL, ROOT, TRAIN
+from lfm_grpo_gt import A1, MODEL, ROOT, TRAIN, acg_gt_reward
 
 TESTER_SYSTEM = "You are a helpful test case generation assistant."
 # Code-A1's non-SFT tester prompt (trainer_a1.py) with the Buggy Code section removed (black-box).
@@ -146,7 +152,90 @@ def dual_rewards(rows, coder_texts, tester_texts, n, mistake_book):
         "mistake_book_attack_tests": sum(attack_total) / len(attack_total) if attack_total else 0,
         "mistake_book_attack_pass_rate": (sum(len(x) for x in attack_passed_tcs) / max(1, sum(attack_total))),
     }
-    return coder_r, tester_r, stats
+    ctx = {"codes": codes, "valid": valid, "gen_failed_tcs": gen_failed_tcs, "tests": tests, "test_info": test_info}
+    return coder_r, tester_r, stats, ctx
+
+
+def coder_rewards_on_sets(code_texts, problem_of, ctx, rows, n):
+    """acg_llm coder reward R_a for extra codes (feedback turn) against the n tester test sets of their problem,
+    computed exactly as for first-turn codes (no Mistake Book attack tests, no tester update)."""
+    codes, code_info = A1.extract_code_from_response(code_texts)
+    tests, test_info = ctx["tests"], ctx["test_info"]
+    grid = [tests[problem_of[i] * n + j] for i in range(len(codes)) for j in range(n)]
+    gt_codes = [rows[problem_of[i]]["GT_code"] for i in range(len(codes))]
+    (valid, valid_tests, invalid_cnt, total_cnt, _, _, _, gen_passed, _, gen_failed_msgs,
+     _so, timeouts, _err, _at, _ap, gen_failed_tcs) = A1.evaluate(codes, grid, gt_codes, [], [])
+    rewards = []
+    for i in range(len(codes)):
+        r = 0.0
+        for j in range(n):
+            t, b = i * n + j, problem_of[i] * n + j
+            r += A1.compute_dual_model_reward(
+                is_code_valid=valid[i], gt_passed=-1, gt_total=-1, gt_failed_msgs=[],
+                valid_generated_tests=valid_tests[t], invalid_count=invalid_cnt[t],
+                total_generated_count=total_cnt[t], gen_passed=gen_passed[t], gen_failed_msgs=gen_failed_msgs[t],
+                test_phase="adversarial",
+                test_nonprintable_ratio=test_info["nonprintable_ratio"][b], test_space_ratio=test_info["space_ratio"][b],
+                test_nonrelated_ratio=test_info["nonrelated_ratio"][b], test_overlong_ratio=test_info["overlong_ratio"][b],
+                code_nonrelated_ratio=code_info["nonrelated_ratio"][i],
+                attack_gen_passed=0, attack_gen_total=0, alpha=0.5)["reward_a"]
+        rewards.append(r / n)
+    return rewards, sum(timeouts)
+
+
+# ---------------- feedback turn ----------------
+FEEDBACK_HEAD = "Your code failed the following test cases:\n\n"
+FEEDBACK_TAIL = ("\nFix the code so that it satisfies the question and passes these tests. "
+                 "Output the complete corrected function in one ```python ... ``` code block.")
+_MARK = "__FB__"
+
+
+def _clip(s, n):
+    return s if len(s) <= n else s[:n] + f"... [{len(s) - n} more chars]"
+
+
+def actual_results(code, calls, value_chars=300, timeout=10):
+    """What `code` returns (or raises) for each call, in one Bubblewrap run. A call that hangs or crashes the
+    process leaves itself and later calls without a result."""
+    from lfm3_dual_baseline import isolated_run
+    lines = [code]
+    for k, call in enumerate(calls):
+        lines += ["try:",
+                  f"    _r = repr({call})",
+                  f"    print({_MARK!r} + '{k}:ok:' + _r[:{value_chars + 50}].replace(chr(10), ' '), flush=True)",
+                  "except BaseException as _e:",
+                  f"    print({_MARK!r} + '{k}:err:' + (type(_e).__name__ + ': ' + str(_e))[:{value_chars + 50}]"
+                  ".replace(chr(10), ' '), flush=True)"]
+    _, out = isolated_run("\n".join(lines), timeout=timeout, max_bytes=4 * 1024 * 1024, tail=None)
+    res = {}
+    for line in out.splitlines():
+        if line.startswith(_MARK):
+            k, kind, val = line[len(_MARK):].split(":", 2)
+            res[int(k)] = (kind, val)
+    for k in range(len(calls)):
+        res.setdefault(k, ("err", "timed out" if out == "timeout" else "no result (process crashed or timed out)"))
+    return res
+
+
+BLIND_TEXT = ("Your code may contain bugs. Review it against the question and fix any mistakes. "
+              "Output the complete corrected function in one ```python ... ``` code block.")
+
+
+def feedback_text(items, value_chars=300):
+    parts = []
+    for it in items:
+        got = (f"returned {_clip(it['got'], value_chars)}" if it["kind"] == "ok"
+               else f"raised {_clip(it['got'], value_chars)}")
+        parts.append(f"Test: {_clip(it['test'], 2 * value_chars)}\nExpected: {_clip(it['expected'], value_chars)}\n"
+                     f"Got: {got}\n")
+    return FEEDBACK_HEAD + "\n".join(parts) + FEEDBACK_TAIL
+
+
+def failing_items(i, ctx, n):
+    """Valid tester tests that code i failed, deduplicated over its n test sets, most frequent first."""
+    from collections import Counter
+    cnt = Counter(tc for j in range(n) for tc in ctx["gen_failed_tcs"][i * n + j])
+    return [tc for tc, _ in cnt.most_common()]
 
 
 def group_advantages(rewards, n):
@@ -196,8 +285,7 @@ def per_token_logps(model, ids, attn, K, micro):
     return torch.cat(out)
 
 
-def grpo_update(pol, prompt_ids, comp_ids, vllm_logps, advantages, args, pad_id):
-    """One TRL-equivalent GRPO optimizer step (dapo, 1 iteration, vLLM IS sequence_mask)."""
+def _pack(prompt_ids, comp_ids, vllm_logps, pad_id):
     import torch
     B = len(comp_ids)
     P = max(len(p) for p in prompt_ids)
@@ -212,37 +300,52 @@ def grpo_update(pol, prompt_ids, comp_ids, vllm_logps, advantages, args, pad_id)
         attn[b, P - len(p):P + len(c)] = 1
         mask[b, :len(c)] = 1
         samp[b, :len(c)] = torch.tensor([float("nan") if x is None else x for x in lp])
-    ids, attn, mask, samp = ids.cuda(), attn.cuda(), mask.cuda(), samp.cuda()
-    adv = advantages.cuda().unsqueeze(1)
-    micro = args.micro_batch
-    pol.model.eval()
-    with torch.no_grad():
-        old = per_token_logps(pol.model, ids, attn, K, micro)
-        ref = per_token_logps(pol.ref, ids, attn, K, micro)
-    diff = torch.nan_to_num((old - samp) * mask, nan=0.0).sum(-1, keepdim=True)
-    is_ratio = torch.exp(diff)
-    is_ratio = is_ratio.masked_fill(is_ratio > 3.0, 0.0)
+    return ids.cuda(), attn.cuda(), mask.cuda(), samp.cuda(), K
+
+
+def grpo_update(pol, prompt_ids, comp_ids, vllm_logps, advantages, args, pad_id, extra_parts=()):
+    """One TRL-equivalent GRPO optimizer step (dapo, 1 iteration, vLLM IS sequence_mask).
+
+    extra_parts: further (prompt_ids, comp_ids, vllm_logps, advantages, micro_batch) groups, e.g. feedback-turn
+    samples. Each part is padded separately (so long feedback prompts do not pad the first-turn batch); the
+    dapo token-mean runs over the tokens of all parts together and there is one optimizer step.
+    """
+    import torch
+    parts = [(prompt_ids, comp_ids, vllm_logps, advantages, args.micro_batch)] + list(extra_parts)
+    packed = []
+    for pr, co, lp, adv, micro in parts:
+        ids, attn, mask, samp, K = _pack(pr, co, lp, pad_id)
+        pol.model.eval()
+        with torch.no_grad():
+            old = per_token_logps(pol.model, ids, attn, K, micro)
+            ref = per_token_logps(pol.ref, ids, attn, K, micro)
+        diff = torch.nan_to_num((old - samp) * mask, nan=0.0).sum(-1, keepdim=True)
+        is_ratio = torch.exp(diff)
+        is_ratio = is_ratio.masked_fill(is_ratio > 3.0, 0.0)
+        packed.append((ids, attn, mask, K, micro, old, ref, is_ratio, adv.cuda().unsqueeze(1)))
     pol.model.train()
-    n_tok = mask.sum()
+    n_tok = sum(x[2].sum() for x in packed)
     stats = {"kl": 0.0, "clip_frac": 0.0}
-    for s in range(0, B, micro):
-        sl = slice(s, s + micro)
-        logp = per_token_logps(pol.model, ids[sl], attn[sl], K, micro)
-        coef1 = torch.exp(logp - old[sl])
-        coef2 = torch.clamp(coef1, 1 - 0.2, 1 + 0.28)
-        loss_tok = -torch.min(coef1 * adv[sl], coef2 * adv[sl]) * is_ratio[sl]
-        kl = torch.exp(ref[sl] - logp) - (ref[sl] - logp) - 1
-        loss_tok = loss_tok + args.beta * kl
-        loss = (loss_tok * mask[sl]).sum() / n_tok
-        loss.backward()
-        stats["kl"] += ((kl * mask[sl]).sum() / n_tok).item()
-        stats["clip_frac"] += (((coef1 != coef2).float() * mask[sl]).sum() / n_tok).item()
+    for ids, attn, mask, K, micro, old, ref, is_ratio, adv in packed:
+        for s in range(0, ids.size(0), micro):
+            sl = slice(s, s + micro)
+            logp = per_token_logps(pol.model, ids[sl], attn[sl], K, micro)
+            coef1 = torch.exp(logp - old[sl])
+            coef2 = torch.clamp(coef1, 1 - 0.2, 1 + 0.28)
+            loss_tok = -torch.min(coef1 * adv[sl], coef2 * adv[sl]) * is_ratio[sl]
+            kl = torch.exp(ref[sl] - logp) - (ref[sl] - logp) - 1
+            loss_tok = loss_tok + args.beta * kl
+            loss = (loss_tok * mask[sl]).sum() / n_tok
+            loss.backward()
+            stats["kl"] += ((kl * mask[sl]).sum() / n_tok).item()
+            stats["clip_frac"] += (((coef1 != coef2).float() * mask[sl]).sum() / n_tok).item()
     gn = torch.nn.utils.clip_grad_norm_(pol.model.parameters(), 1.0).item()
     pol.opt.step()
     pol.sched.step()
     pol.opt.zero_grad(set_to_none=True)
-    stats.update(grad_norm=gn, lr=pol.sched.get_last_lr()[0], is_masked=(is_ratio == 0).float().mean().item(),
-                 is_ratio_mean=is_ratio.mean().item())
+    all_is = torch.cat([x[7] for x in packed])
+    stats.update(grad_norm=gn, lr=pol.sched.get_last_lr()[0], is_masked=(all_is == 0).float().mean().item(),
+                 is_ratio_mean=all_is.mean().item())
     return stats
 
 
@@ -251,9 +354,9 @@ class Engine:
 
     def __init__(self, args):
         from vllm import LLM
-        self.llm = LLM(model=str(MODEL), gpu_memory_utilization=args.vllm_mem, max_model_len=4096,
+        self.llm = LLM(model=str(MODEL), gpu_memory_utilization=args.vllm_mem, max_model_len=args.max_model_len,
                        enable_sleep_mode=True, distributed_executor_backend="external_launcher", seed=0,
-                       max_num_batched_tokens=4096, logprobs_mode="processed_logprobs", trust_remote_code=True)
+                       max_num_batched_tokens=args.max_model_len, logprobs_mode="processed_logprobs", trust_remote_code=True)
         self.llm.sleep(level=2)
 
     def _wake(self, policy):
@@ -316,35 +419,46 @@ class DeviceMemory:
         return p
 
 
-def heldout_eval(engine, coder, tok, samples=8):
+def heldout_eval(engine, coder, tok, eval_set="full", samples=8):
     from vllm import SamplingParams
-    from lfm3_dual_baseline import extract_code, isolated_run
+    from lfm3_dual_baseline import extract_code
     from lfm3_passk_eval import pass_at_k
-    from lfm_eval_vllm import heldout_rows
-    held = heldout_rows()
+    from lfm_eval_full_val import all_rows, run
+    rows, held = all_rows()
+    if eval_set == "held64":
+        rows = [r for r in rows if r["extra_info"]["question_id"] in held]
     prompts = [tok.apply_chat_template(r["prompt"], tokenize=False, add_generation_prompt=True,
-                                       enable_thinking=False) for r in held]
+                                       enable_thinking=False) for r in rows]
     greedy = SamplingParams(temperature=0.0, max_tokens=1024)
     sampled = SamplingParams(temperature=0.7, top_p=0.95, max_tokens=1024, n=samples, seed=2026)
     g, s = engine.generate_eval(coder, prompts, [greedy, sampled])
     jobs = []
-    for row, go, so in zip(held, g, s):
-        info = row["extra_info"]
+    for row, go, so in zip(rows, g, s):
         for text in [go.outputs[0].text] + [o.text for o in so.outputs]:
-            jobs.append(extract_code(text) + "\n\ncandidate = " + info["function_name"] + "\n" + row["test"])
+            jobs.append((row, extract_code(text)))
     with ThreadPoolExecutor(16) as ex:
-        ok = [r[0] for r in ex.map(isolated_run, jobs)]
+        ok = list(ex.map(lambda j: run(*j), jobs))
     k = 1 + samples
-    n = len(held)
-    gp = [ok[t * k] for t in range(n)]
-    corr = [sum(ok[t * k + 1:(t + 1) * k]) for t in range(n)]
-    return {"greedy_pass_at_1": sum(gp) / n,
-            "sampled_pass_at_1": sum(pass_at_k(samples, c, 1) for c in corr) / n,
-            "pass_at_8": sum(pass_at_k(samples, c, 8) for c in corr) / n,
-            "correct_samples": sum(corr),
-            "greedy_truncated": sum(go.outputs[0].finish_reason == "length" for go in g),
-            "per_task": [{"task_id": r["extra_info"].get("question_id"), "greedy_pass": int(a), "sampled_correct": c}
-                         for r, a, c in zip(held, gp, corr)]}
+    recs = [{"task_id": r["extra_info"]["question_id"], "source": r["data_source"],
+             "in_held64": r["extra_info"]["question_id"] in held, "greedy_pass": int(ok[t * k]),
+             "sampled_correct": sum(ok[t * k + 1:(t + 1) * k]),
+             "greedy_truncated": g[t].outputs[0].finish_reason == "length"} for t, r in enumerate(rows)]
+
+    def summ(rs):
+        n = len(rs)
+        return {"tasks": n, "greedy_pass_at_1": sum(r["greedy_pass"] for r in rs) / n,
+                "sampled_pass_at_1": sum(pass_at_k(samples, r["sampled_correct"], 1) for r in rs) / n,
+                "pass_at_8": sum(pass_at_k(samples, r["sampled_correct"], 8) for r in rs) / n,
+                "correct_samples": sum(r["sampled_correct"] for r in rs),
+                "greedy_truncated": sum(r["greedy_truncated"] for r in rs)}
+    res = {"eval_set": eval_set, **summ(recs)}
+    for name, sel in (("held64", lambda r: r["in_held64"]), ("humanevalplus", lambda r: r["source"] == "humanevalplus"),
+                      ("mbppplus", lambda r: r["source"] == "mbppplus")):
+        sub = [r for r in recs if sel(r)]
+        if sub and len(sub) < len(recs):
+            res[name] = summ(sub)
+    res["per_task"] = recs
+    return res
 
 
 def complete_checkpoint(ckpt_dir: Path):
@@ -356,12 +470,12 @@ def complete_checkpoint(ckpt_dir: Path):
     return max(found)[1] if found else None
 
 
-def save_checkpoint(ckpt_dir, step, coder, tester, mistake_book, keep):
+def save_checkpoint(ckpt_dir, step, policies, mistake_book, keep):
     import torch
     d = ckpt_dir / f"step-{step}"
     if d.exists():
         shutil.rmtree(d)
-    for pol in (coder, tester):
+    for pol in policies:
         pol.model.save_pretrained(d / pol.name, safe_serialization=True)
         for f in MODEL.glob("*"):  # tokenizer, chat template, remote-code files for standalone loading
             if f.suffix in (".py", ".json", ".jinja") and not (d / pol.name / f.name).exists():
@@ -376,6 +490,78 @@ def save_checkpoint(ckpt_dir, step, coder, tester, mistake_book, keep):
         shutil.rmtree(p)
 
 
+def save_best(ckpt_dir, step, policies, metric, value):
+    """Weights only (no optimizer): for evaluation/inference. Replaces the previous best."""
+    d, tmp = ckpt_dir / "best", ckpt_dir / "best.tmp"
+    if tmp.exists():
+        shutil.rmtree(tmp)
+    for pol in policies:
+        pol.model.save_pretrained(tmp / pol.name, safe_serialization=True)
+        for f in MODEL.glob("*"):
+            if f.suffix in (".py", ".json", ".jinja") and not (tmp / pol.name / f.name).exists():
+                shutil.copy(f, tmp / pol.name / f.name)
+    (tmp / "best.json").write_text(json.dumps({"step": step, "metric": metric, "value": value}) + "\n")
+    if d.exists():
+        shutil.rmtree(d)
+    tmp.rename(d)
+
+
+def feedback_turn(step, batch, ctx, coder_r, coder, engine, encode, args):
+    """Build feedback prompts for codes that fail valid tester tests, sample the coder on them, reward the
+    samples. Returns (extra GRPO parts, log dict)."""
+    import statistics
+    n, m = args.rollout_n, args.feedback_samples
+    cand = [i for i in range(len(coder_r)) if ctx["valid"][i] and failing_items(i, ctx, n)]
+    eligible = len(cand)
+    cand = random.Random(1_000_003 * step).sample(cand, min(len(cand), args.feedback_max_prompts))
+
+    def build(i):
+        failed = []
+        for tc in failing_items(i, ctx, n):
+            call, exp = A1.extract_calls_answers(tc)
+            if call:
+                failed.append((tc, call, exp))
+            if len(failed) == args.feedback_k:
+                break
+        if not failed:
+            return None
+        row = batch[i // n]
+        if args.feedback_mode == "blind":  # control: same codes, same turn, no test information
+            return i, encode(row["prompt"] + [{"role": "assistant", "content": f"```python\n{ctx['codes'][i]}\n```"},
+                                              {"role": "user", "content": BLIND_TEXT}]), 0
+        res = actual_results(ctx["codes"][i], [c for _, c, _ in failed])
+        items = [{"test": tc, "expected": e, "kind": res[k][0], "got": res[k][1]}
+                 for k, (tc, _, e) in enumerate(failed)]
+        for k in range(len(items), 0, -1):  # drop tests until the prompt fits
+            ids = encode(row["prompt"] + [{"role": "assistant", "content": f"```python\n{ctx['codes'][i]}\n```"},
+                                          {"role": "user", "content": feedback_text(items[:k])}])
+            if len(ids) <= args.feedback_prompt_max:
+                return i, ids, k
+        return None
+    with ThreadPoolExecutor(16) as ex:
+        built = [b for b in ex.map(build, cand) if b is not None]
+    log = {"feedback": {"eligible_codes": eligible, "prompts": len(built)}}
+    if not built:
+        return (), log
+    src = [b[0] for b in built]
+    prompts = [b[1] for b in built]
+    comp, lps, texts, trunc = engine.generate(coder, prompts, m, args.feedback_max_tokens)
+    problem_of = [i // n for i in src for _ in range(m)]
+    fb_r, fb_timeouts = coder_rewards_on_sets(texts, problem_of, ctx, batch, n)
+    adv, zero = group_advantages(fb_r, m)
+    lens = [len(c) for c in comp]
+    first = [coder_r[i] for i in src]
+    log["feedback"].update(
+        samples=len(comp), shown_tests=statistics.mean(b[2] for b in built),
+        prompt_len=statistics.mean(len(p) for p in prompts), prompt_len_max=max(len(p) for p in prompts),
+        length=statistics.mean(lens), length_p50=statistics.median(lens), length_max=max(lens),
+        clipped_ratio=statistics.mean(trunc), reward=statistics.mean(fb_r), first_turn_reward=statistics.mean(first),
+        gain=statistics.mean(fb_r) - statistics.mean(first), all_pass=statistics.mean(r >= 1 - 1e-9 for r in fb_r),
+        zero_std_groups=zero, sandbox_timeouts=fb_timeouts)
+    part = ([p for p in prompts for _ in range(m)], comp, lps, adv, args.feedback_micro)
+    return (part,), log
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--output", type=Path, required=True)
@@ -386,7 +572,10 @@ def main():
     ap.add_argument("--max-steps", type=int, default=32)
     ap.add_argument("--save-at", default="half,last",
                     help="comma list of steps, 'half', 'last', or 'none'")
-    ap.add_argument("--keep", type=int, default=2)
+    ap.add_argument("--keep", type=int, default=2, help="full (resumable) checkpoints kept, newest first")
+    ap.add_argument("--save-every", type=int, default=0, help="also save a full checkpoint every N steps")
+    ap.add_argument("--keep-best", default=None,
+                    help="eval metric (e.g. greedy_pass_at_1): keep weights of the best eval in ckpt/best")
     ap.add_argument("--eval-every", type=int, default=100, help="0 disables held-out eval")
     ap.add_argument("--stop-after-step", type=int, default=None)
     ap.add_argument("--lr", type=float, default=1e-6)
@@ -394,7 +583,25 @@ def main():
     ap.add_argument("--max-completion-length", type=int, default=1024)
     ap.add_argument("--micro-batch", type=int, default=16)
     ap.add_argument("--vllm-mem", type=float, default=0.3)
+    ap.add_argument("--no-tester", action="store_true", help="coder-only GRPO with the acg_gt reward")
+    ap.add_argument("--eval-set", choices=["full", "held64"], default="full")
+    ap.add_argument("--max-model-len", type=int, default=4096, help="vLLM context (prompt + completion)")
+    ap.add_argument("--feedback", action="store_true",
+                    help="feedback turn: codes that fail tester tests are retried with the failing tests shown")
+    ap.add_argument("--feedback-mode", choices=["tests", "blind"], default="tests",
+                    help="tests: show failing tests; blind (control): same retry turn with a generic "
+                         "'may contain bugs, fix it' message and no test information")
+    ap.add_argument("--feedback-k", type=int, default=8, help="max failing tests shown")
+    ap.add_argument("--feedback-samples", type=int, default=4, help="feedback-turn samples per failing code (GRPO group)")
+    ap.add_argument("--feedback-max-prompts", type=int, default=12, help="failing codes retried per step")
+    ap.add_argument("--feedback-prompt-max", type=int, default=2048, help="max feedback prompt tokens")
+    ap.add_argument("--feedback-max-tokens", type=int, default=4096, help="feedback-turn completion budget")
+    ap.add_argument("--feedback-micro", type=int, default=4, help="micro-batch for feedback-turn sequences")
     args = ap.parse_args()
+    assert not (args.feedback and args.no_tester), "--feedback needs the tester"
+    assert args.keep_best in (None, "greedy_pass_at_1", "sampled_pass_at_1", "pass_at_8")
+    if args.feedback:
+        assert args.max_model_len >= args.feedback_prompt_max + args.feedback_max_tokens
     for k, v in (("RANK", "0"), ("LOCAL_RANK", "0"), ("WORLD_SIZE", "1"), ("MASTER_ADDR", "127.0.0.1"),
                  ("MASTER_PORT", str(29500 + os.getpid() % 1000))):
         os.environ.setdefault(k, v)
@@ -410,9 +617,18 @@ def main():
     out, ckpt_dir = args.output, args.output / "ckpt"
     ckpt_dir.mkdir(parents=True, exist_ok=True)
     protocol = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(args).items()
-                if k not in ("output", "stop_after_step", "save_at", "keep", "eval_every", "micro_batch")}
+                if k not in ("output", "stop_after_step", "save_at", "keep", "save_every", "keep_best", "eval_every", "eval_set", "micro_batch")}
     protocol.update(model=str(MODEL), question_ids=[r["extra_info"]["question_id"] for r in rows],
-                    reward="Code-A1 acg_llm, alpha 0.5, black-box tester, shared n x n grid, Mistake Book",
+                    feedback_turn=(None if not args.feedback else
+                                   "CONTROL (blind): codes failing valid tester tests: question + code + generic "
+                                   "'may contain bugs, fix it' message (no test information) -> retry samples, "
+                                   "rewarded with acg_llm R_a on the same tester sets, one GRPO group per failing "
+                                   "code, same optimizer step" if args.feedback_mode == "blind" else
+                                   "codes failing valid tester tests: question + code + first k failing tests "
+                                   "(call, expected, actual) -> feedback-turn samples, rewarded with acg_llm R_a on "
+                                   "the same tester sets, one GRPO group per failing code, same optimizer step"),
+                    reward=("Code-A1 acg_gt (fraction of KodCode GT tests passed), coder only" if args.no_tester else
+                            "Code-A1 acg_llm, alpha 0.5, black-box tester, shared n x n grid, Mistake Book"),
                     precision="fp32 master+AdamW, bf16 autocast")
     proto_path = out / "protocol.json"
     if proto_path.exists():
@@ -430,16 +646,18 @@ def main():
         return tok(tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True, enable_thinking=False),
                    add_special_tokens=False)["input_ids"]
     coder_prompts = [encode(r["prompt"]) for r in rows]
-    tester_prompts = [encode(tester_messages(r)) for r in rows]
+    tester_prompts = None if args.no_tester else [encode(tester_messages(r)) for r in rows]
 
-    coder, tester = Policy("coder", args, args.max_steps), Policy("tester", args, args.max_steps)
+    coder = Policy("coder", args, args.max_steps)
+    tester = None if args.no_tester else Policy("tester", args, args.max_steps)
+    policies = [p for p in (coder, tester) if p is not None]
     MistakeBook = load_mistake_book_class()
     mistake_book = MistakeBook(str(out / "mistake_book_unused"), 0)
     start = 0
     resume = complete_checkpoint(ckpt_dir)
     if resume is not None:
         from safetensors.torch import load_file
-        for pol in (coder, tester):
+        for pol in policies:
             sd = {}
             for f in sorted((resume / pol.name).glob("*.safetensors")):
                 sd.update(load_file(str(f)))
@@ -462,6 +680,10 @@ def main():
             save_at.add(args.max_steps)
         elif x and x != "none":
             save_at.add(int(x))
+    if args.save_every:
+        save_at.update(range(args.save_every, args.max_steps + 1, args.save_every))
+    best_path = ckpt_dir / "best" / "best.json"
+    best = json.loads(best_path.read_text())["value"] if best_path.exists() else float("-inf")
     engine = Engine(args)
     devmem = DeviceMemory()
     log(event="setup_done", seconds=time.time() - t_job, max_mem_gib=torch.cuda.max_memory_allocated() / 2**30,
@@ -469,10 +691,16 @@ def main():
 
     def run_eval(step):
         te = time.time()
-        res = heldout_eval(engine, coder, tok)
+        res = heldout_eval(engine, coder, tok, args.eval_set)
         (out / "eval").mkdir(exist_ok=True)
         (out / "eval" / f"step-{step}.json").write_text(json.dumps(res, indent=1) + "\n")
         log(event="eval", step=step, seconds=time.time() - te, **{k: v for k, v in res.items() if k != "per_task"})
+        nonlocal best
+        if args.keep_best and step > 0 and res[args.keep_best] > best:
+            best = res[args.keep_best]
+            tb = time.time()
+            save_best(ckpt_dir, step, policies, args.keep_best, best)
+            log(event="best_checkpoint", step=step, metric=args.keep_best, value=best, seconds=time.time() - tb)
 
     if args.eval_every and start == 0:
         run_eval(0)
@@ -483,39 +711,54 @@ def main():
         lo = ((step - 1) * pps) % len(rows)
         idx = [(lo + k) % len(rows) for k in range(pps)]
         batch = [rows[k] for k in idx]
-        cp, tp = [coder_prompts[k] for k in idx], [tester_prompts[k] for k in idx]
+        cp = [coder_prompts[k] for k in idx]
+        rep = lambda ps: [p for p in ps for _ in range(n)]
+        mean = lambda x: sum(x) / len(x)
         c_comp, c_lp, c_txt, c_tr = engine.generate(coder, cp, n, args.max_completion_length)
-        t_comp, t_lp, t_txt, t_tr = engine.generate(tester, tp, n, args.max_completion_length)
+        if tester is not None:
+            tp = [tester_prompts[k] for k in idx]
+            t_comp, t_lp, t_txt, t_tr = engine.generate(tester, tp, n, args.max_completion_length)
         t_gen = time.time()
-        coder_r, tester_r, rstats = dual_rewards(batch, c_txt, t_txt, n, mistake_book)
+        if tester is not None:
+            coder_r, tester_r, rstats, ctx = dual_rewards(batch, c_txt, t_txt, n, mistake_book)
+        else:
+            coder_r = acg_gt_reward(None, c_txt, rep([r["GT_code"] for r in batch]),
+                                    rep([list(r["GT_test"]) for r in batch]))
+            rstats = {"all_gt_pass": mean([x >= 1 for x in coder_r])}
         t_rew = time.time()
         c_adv, c_zero = group_advantages(coder_r, n)
-        t_adv, t_zero = group_advantages(tester_r, n)
-        rep = lambda ps: [p for p in ps for _ in range(n)]
-        cs = grpo_update(coder, rep(cp), c_comp, c_lp, c_adv, args, pad_id)
-        ts = grpo_update(tester, rep(tp), t_comp, t_lp, t_adv, args, pad_id)
+        fb_parts, fb_log = (), {}
+        if args.feedback:
+            fb_parts, fb_log = feedback_turn(step, batch, ctx, coder_r, coder, engine, encode, args)
+        t_fb = time.time()
+        cs = grpo_update(coder, rep(cp), c_comp, c_lp, c_adv, args, pad_id, extra_parts=fb_parts)
+        if tester is not None:
+            t_adv, t_zero = group_advantages(tester_r, n)
+            ts = grpo_update(tester, rep(tp), t_comp, t_lp, t_adv, args, pad_id)
+            tester_log = {"tester": {"reward": mean(tester_r), "zero_std_groups": t_zero,
+                                     "length": mean([len(c) for c in t_comp]), "clipped_ratio": mean(t_tr), **ts}}
+        else:
+            tester_log = {}
         t_end = time.time()
-        mean = lambda x: sum(x) / len(x)
         log(event="step", step=step, seconds=t_end - t0, gen_seconds=t_gen - t0, reward_seconds=t_rew - t_gen,
-            train_seconds=t_end - t_rew, max_mem_gib=torch.cuda.max_memory_allocated() / 2**30,
+            feedback_seconds=t_fb - t_rew, train_seconds=t_end - t_fb, **fb_log, max_mem_gib=torch.cuda.max_memory_allocated() / 2**30,
             device_mem_gib=devmem.take(), micro_batch=args.micro_batch,
             question_ids=[r["extra_info"]["question_id"] for r in batch],
             coder={"reward": mean(coder_r), "zero_std_groups": c_zero, "length": mean([len(c) for c in c_comp]),
                    "clipped_ratio": mean(c_tr), **cs},
-            tester={"reward": mean(tester_r), "zero_std_groups": t_zero, "length": mean([len(c) for c in t_comp]),
-                    "clipped_ratio": mean(t_tr), **ts},
-            **rstats)
+            **tester_log, **rstats)
         torch.cuda.reset_peak_memory_stats()
         if step == 1:
             (out / "samples_step1.json").write_text(json.dumps(
-                {"coder": c_txt[:2], "tester": t_txt[:2], "coder_reward": coder_r[:2], "tester_reward": tester_r[:2]},
+                {"coder": c_txt[:2], "coder_reward": coder_r[:2],
+                 **({"tester": t_txt[:2], "tester_reward": tester_r[:2]} if tester is not None else {})},
                 indent=1))
         stop = args.stop_after_step is not None and step >= args.stop_after_step
         if args.eval_every and (step % args.eval_every == 0 or step == args.max_steps):
             run_eval(step)
         if step in save_at:
             ts0 = time.time()
-            save_checkpoint(ckpt_dir, step, coder, tester, mistake_book, args.keep)
+            save_checkpoint(ckpt_dir, step, policies, mistake_book, args.keep)
             log(event="checkpoint", step=step, seconds=time.time() - ts0)
         if stop:
             break

@@ -73,7 +73,7 @@ Same method as the 128-problem dual run (`LFM3_DUAL_LLM_RESULTS.md`: black-box t
 | Batch | 6 problems per step, coder 48 + tester 48 completions; micro-batch 16 |
 | Schedule | 1,614 steps = 1 epoch, cosine decay over the full run |
 | Eval | in-process on the training vLLM engine at step 0, every 100 steps and the final step |
-| Checkpoints | step 807 (half, deleted 2026-11-25 to free quota) and step 1614 (final, kept): coder, tester, both fp32 optimizer states, the Mistake Book and RNG state, about 41 GB: `artifacts/lfm-dual-llm-full/ckpt/step-1614/` |
+| Checkpoints | step 807 (half, deleted 2026-11-25 to free quota) and step 1614 (final, kept): coder and tester weights (fp32, about 7 GB each), the Mistake Book and RNG state: `artifacts/lfm-dual-llm-full/ckpt/step-1614/`. The optimizer states (about 27 GB) were deleted on 2026-12-01, so this run can no longer be resumed; the weights are enough for evaluation and inference |
 
 ## Cost
 

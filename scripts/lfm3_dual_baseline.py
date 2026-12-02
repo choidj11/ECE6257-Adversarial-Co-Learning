@@ -24,7 +24,7 @@ MODEL = ROOT / "models/LFM3-1.7B"
 DATA = ROOT / "Code-A1/code/rl/train_data/kodcode_hard_dual_model_training_data_mix.parquet"
 
 
-def isolated_run(source, timeout=5, max_bytes=131072):
+def isolated_run(source, timeout=5, max_bytes=131072, tail=1000):
     if len(source.encode()) > max_bytes:
         return False, "source_too_large"
     with tempfile.TemporaryDirectory(prefix="lfm3-eval-") as tmp:
@@ -41,7 +41,8 @@ def isolated_run(source, timeout=5, max_bytes=131072):
         try:
             result = subprocess.run(cmd, capture_output=True, text=True,
                                     timeout=timeout + 2, check=False)
-            return result.returncode == 0, (result.stdout + result.stderr)[-1000:]
+            out = result.stdout + result.stderr
+            return result.returncode == 0, (out if tail is None else out[-tail:])
         except subprocess.TimeoutExpired:
             return False, "timeout"
 

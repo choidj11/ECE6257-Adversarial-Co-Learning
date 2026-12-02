@@ -14,8 +14,8 @@ set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:?Submit from project root}"
 source scripts/env.sh
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
-# One checkpoint ~41 GiB (coder + tester fp32 weights + AdamW moments); two are kept (half, last).
-python3 scripts/check_quota.py --min-free-gib 85 --min-free-files 20000
+# One checkpoint ~41 GiB dual / ~20 GiB coder-only (fp32 weights + AdamW moments). MIN_FREE_GIB overrides the check.
+python3 scripts/check_quota.py --min-free-gib "${MIN_FREE_GIB:-85}" --min-free-files 20000
 # Environment and all caches live on node-local NVMe: no Lustre inodes, nothing written to Home.
 local=/tmp/lfm-gt-$USER-$SLURM_JOB_ID
 mkdir -p "$local"/{tmp,triton,inductor,vllm,hf-modules}
