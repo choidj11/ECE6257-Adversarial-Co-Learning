@@ -1,0 +1,50 @@
+{
+  "checkpoint": "/storage/ice1/5/4/tzhao348/6257/6257-final-proj/models/LFM3-1.7B",
+  "label": "base",
+  "max_bytes": 4194304,
+  "timeout_s": 20,
+  "all": {
+    "tasks": 542,
+    "gt_solvable": 506,
+    "greedy_pass_at_1": 0.5535055350553506,
+    "greedy_truncated": 214,
+    "greedy4096_pass_at_1": 0.6992619926199262,
+    "greedy4096_truncated": 63,
+    "sampled_pass_at_1": 0.5668819188191881,
+    "pass_at_8": 0.7472324723247232,
+    "correct_samples": 2458
+  },
+  "held64": {
+    "tasks": 64,
+    "gt_solvable": 59,
+    "greedy_pass_at_1": 0.515625,
+    "greedy_truncated": 32,
+    "greedy4096_pass_at_1": 0.703125,
+    "greedy4096_truncated": 8,
+    "sampled_pass_at_1": 0.474609375,
+    "pass_at_8": 0.703125,
+    "correct_samples": 243
+  },
+  "humanevalplus": {
+    "tasks": 164,
+    "gt_solvable": 130,
+    "greedy_pass_at_1": 0.3780487804878049,
+    "greedy_truncated": 120,
+    "greedy4096_pass_at_1": 0.7134146341463414,
+    "greedy4096_truncated": 31,
+    "sampled_pass_at_1": 0.39176829268292684,
+    "pass_at_8": 0.6524390243902439,
+    "correct_samples": 514
+  },
+  "mbppplus": {
+    "tasks": 378,
+    "gt_solvable": 376,
+    "greedy_pass_at_1": 0.6296296296296297,
+    "greedy_truncated": 94,
+    "greedy4096_pass_at_1": 0.6931216931216931,
+    "greedy4096_truncated": 32,
+    "sampled_pass_at_1": 0.6428571428571429,
+    "pass_at_8": 0.7883597883597884,
+    "correct_samples": 1944
+  }
+}

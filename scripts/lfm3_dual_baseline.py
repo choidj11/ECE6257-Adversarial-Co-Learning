@@ -25,8 +25,8 @@ MODEL = ROOT / "models/LFM3-1.7B"
 DATA = ROOT / "Code-A1/code/rl/train_data/kodcode_hard_dual_model_training_data_mix.parquet"
 
 
-def isolated_run(source, timeout=5):
-    if len(source.encode()) > 131072:
+def isolated_run(source, timeout=5, max_bytes=131072):
+    if len(source.encode()) > max_bytes:
         return False, "source_too_large"
     with tempfile.TemporaryDirectory(prefix="lfm3-eval-") as tmp:
         path = Path(tmp) / "main.py"
