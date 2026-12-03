@@ -8,15 +8,14 @@ import pyarrow.parquet as pq
 
 from execution_feedback import collect_batch
 from lfm_grpo_gt import A1, MODEL
-from lfm_dual_grpo_llm import tester_messages
 from runtime_bank_valid_attack import clean_assertions
 from self_test_runtime import format_self_test_feedback
 
 
-REVISION = ("Revise your draft into eight distinct Python assert statements. "
+REVISION = ("Revise your draft into up to eight distinct, standalone Python assert statements. "
             "Derive each expected answer from the Question. Candidate behavior may be wrong. "
             "Preserve tests you believe are correct and improve weak or redundant ones. "
-            "Output assertions inside one python code block.")
+            "Output only asserts inside one python code block. No functions, imports, or commentary.")
 
 
 def main():
@@ -57,9 +56,9 @@ def main():
     prompts = {"revision": [], "execution": []}
     for draft_index, draft in enumerate(drafts):
         task = task_indices[draft_index]
-        code_context = ("\n\nCandidate code:\n```python\n" + selected[task] + "\n```\n")
-        base = tester_messages(rows[task], code_context)[1]["content"]
-        shared = base + "\nYour first draft:\n" + draft
+        row = rows[task]
+        shared = ("Question:\n" + row["clean_description"] + "\n\nFunction signature:\n" +
+                  row["extra_info"]["function_declaration"] + "\n\nYour first draft:\n" + draft)
         for arm in prompts:
             clue = feedback[draft_index][0] if arm == "execution" else ""
             prompts[arm].append([{"role": "system", "content": "You are a helpful test case generation assistant."},
