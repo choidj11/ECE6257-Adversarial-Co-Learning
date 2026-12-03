@@ -105,10 +105,12 @@ def track_changes(frame, line):
             changes.pop(next(iter(changes)))
         current = limited_value(frame.f_locals[name])
         if key not in changes:
+            arg_count = frame.f_code.co_argcount + frame.f_code.co_kwonlyargcount
             changes[key] = {'kind': 'change', 'probe': probe_index,
                             'function': frame.f_code.co_name, 'line': line,
                             'variable': name, 'first': current, 'last': current,
-                            'changes': 0}
+                            'changes': 0,
+                            'argument': name in frame.f_code.co_varnames[:arg_count]}
         elif current != changes[key]['last']:
             changes[key]['last'] = current
             changes[key]['changes'] += 1

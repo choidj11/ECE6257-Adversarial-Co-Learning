@@ -2,7 +2,7 @@
 """Coder + tester GRPO for LiquidAI/LFM3-1.7B with the Code-A1 acg_llm reward.
 
 Per problem and step: the coder samples n codes, the tester samples n test sets from the *question only*
-(no code in its prompt) by default. Optional code/runtime context uses the first coder sample per problem;
+(no code in its prompt) by default. Optional code/runtime context uses one parseable coder sample per problem;
 all n tester samples share that prompt. Every code is run against every test set (n x n results). The reward is
 Code-A1's acg_llm:
 
@@ -11,7 +11,8 @@ Code-A1's acg_llm:
   * r_a(i, j), r_b(i, j) from Code-A1 reward.compute_dual_model_reward (alpha = 0.5) for code i x test set j,
     with the Mistake Book's historical attack tests for the question;
   * coder reward  R_a(i) = mean_j r_a(i, j)                        (as acg_llm: mean over its tester samples)
-  * tester reward R_b(j) = mean_{i: code i valid} r_b(i, j)        (all i if no code is valid)
+  * tester reward R_b(j) = (1-w) mean_{i: code i valid} r_b(i, j) + w r_b(target, j)
+    (falls back to grid mean if the selected target is invalid)
   * Mistake Book update with Code-A1 reward.update_mistake_book (MistakeBook class copied verbatim from
     trainer_a1.py via ast).
 
@@ -94,7 +95,25 @@ def tester_messages(row, context=""):
                                                            signature=info["function_declaration"]) + context}]
 
 
-def dual_rewards(rows, coder_texts, tester_texts, n, mistake_book):
+def blended_tester_rewards(rb, valid, n, problems, selected_indices=None, target_weight=0.0):
+    """Blend grid robustness with reward on the candidate shown to the tester."""
+    if not 0 <= target_weight <= 1:
+        raise ValueError("target_weight must be between zero and one")
+    rewards, targets, grid_means = [], [], []
+    for p in range(problems):
+        idx = [i for i in range(p*n, (p+1)*n) if valid[i]] or list(range(p*n, (p+1)*n))
+        target = p*n + selected_indices[p] if selected_indices is not None else None
+        for j in range(n):
+            grid_mean = sum(rb[i][j] for i in idx) / len(idx)
+            target_value = rb[target][j] if target is not None and valid[target] else grid_mean
+            rewards.append((1-target_weight)*grid_mean + target_weight*target_value)
+            targets.append(target_value)
+            grid_means.append(grid_mean)
+    return rewards, sum(targets)/len(targets), sum(grid_means)/len(grid_means)
+
+
+def dual_rewards(rows, coder_texts, tester_texts, n, mistake_book,
+                 selected_indices=None, target_weight=0.0):
     """acg_llm rewards on the n x n (code, shared test set) grid of each problem."""
     P = len(rows)
     codes, code_info = A1.extract_code_from_response(coder_texts)
@@ -126,10 +145,8 @@ def dual_rewards(rows, coder_texts, tester_texts, n, mistake_book):
             ra[i][j], rb[i][j] = out["reward_a"], out["reward_b"]
             extra.append(out["reward_extra_info"])
     coder_r = [sum(ra[i]) / n for i in range(P * n)]
-    tester_r = []
-    for p in range(P):
-        idx = [i for i in range(p * n, (p + 1) * n) if valid[i]] or list(range(p * n, (p + 1) * n))
-        tester_r += [sum(rb[i][j] for i in idx) / len(idx) for j in range(n)]
+    tester_r, target_mean, grid_mean = blended_tester_rewards(
+        rb, valid, n, P, selected_indices, target_weight)
     A1.update_mistake_book(mistake_book, question_ids=qids, n_samples_a=n, n_samples_b=n,
                            generated_code_list=codes, is_code_valid_list=valid, attack_gen_total=attack_total,
                            attack_gen_passed_tcs=attack_passed_tcs, gen_adv_total_phase2=gen_total,
@@ -145,6 +162,8 @@ def dual_rewards(rows, coder_texts, tester_texts, n, mistake_book):
         "tests_invalid": sum(invalid_cnt[t] for t in first) / len(first),
         "gen_pass_rate": sum(g.get("gen_pass_rate", 0) for g in gen) / len(gen),
         "attack_rate": sum(g.get("final_attack_rate", 0) for g in gen) / len(gen),
+        "tester_target_reward_mean": target_mean,
+        "tester_grid_reward_mean": grid_mean,
         "mistake_book_attack_tests": sum(attack_total) / len(attack_total) if attack_total else 0,
         "mistake_book_attack_pass_rate": (sum(len(x) for x in attack_passed_tcs) / max(1, sum(attack_total))),
     }
@@ -401,13 +420,20 @@ def main():
     ap.add_argument("--max-completion-length", type=int, default=1024)
     ap.add_argument("--micro-batch", type=int, default=16)
     ap.add_argument("--vllm-mem", type=float, default=0.3)
-    ap.add_argument("--tester-context", choices=("none", "code", "runtime"), default="none",
+    ap.add_argument("--tester-context", choices=("none", "code", "runtime", "runtime_compact"), default="none",
                     help="none reproduces the black-box baseline; code is the context control")
     ap.add_argument("--feedback-probes", type=int, default=2)
     ap.add_argument("--feedback-tokens", type=int, default=384)
+    ap.add_argument("--tester-target-weight", type=float, default=0.0)
+    ap.add_argument("--save-final-coder", action="store_true",
+                    help="export only the final coder weights in BF16 for later held-out evaluation")
     args = ap.parse_args()
     if args.feedback_probes < 1 or args.feedback_tokens < 1:
         ap.error("feedback-probes and feedback-tokens must be positive")
+    if not 0 <= args.tester_target_weight <= 1:
+        ap.error("tester-target-weight must be between zero and one")
+    if args.tester_context == "none" and args.tester_target_weight:
+        ap.error("targeted tester reward requires a visible candidate")
     for k, v in (("RANK", "0"), ("LOCAL_RANK", "0"), ("WORLD_SIZE", "1"), ("MASTER_ADDR", "127.0.0.1"),
                  ("MASTER_PORT", str(29500 + os.getpid() % 1000))):
         os.environ.setdefault(k, v)
@@ -430,8 +456,8 @@ def main():
     protocol.update(model=str(MODEL), question_ids=[r["extra_info"]["question_id"] for r in rows],
                     reward="Code-A1 acg_llm, alpha 0.5, " +
                            ("black-box tester" if args.tester_context == "none" else
-                            f"{args.tester_context}-context tester") +
-                           ", shared n x n grid, Mistake Book",
+            f"{args.tester_context}-context tester") +
+                           f", shared n x n grid, target weight {args.tester_target_weight}, Mistake Book",
                     precision="fp32 master+AdamW, bf16 autocast")
     proto_path = out / "protocol.json"
     if proto_path.exists():
@@ -497,6 +523,7 @@ def main():
         run_eval(0)
 
     n, pps = args.rollout_n, args.problems_per_step
+    step = start
     for step in range(start + 1, args.max_steps + 1):
         t0 = time.time()
         lo = ((step - 1) * pps) % len(rows)
@@ -504,14 +531,14 @@ def main():
         batch = [rows[k] for k in idx]
         cp, tp = [coder_prompts[k] for k in idx], [tester_prompts[k] for k in idx]
         c_comp, c_lp, c_txt, c_tr = engine.generate(coder, cp, n, args.max_completion_length)
-        feedback_stats, feedback_seconds, contexts = {}, 0.0, []
+        feedback_stats, feedback_seconds, contexts, selected_indices = {}, 0.0, [], None
         if args.tester_context != "none":
             tf = time.time()
-            contexts, feedback_stats = prepare_tester_contexts(
+            contexts, feedback_stats, selected_indices = prepare_tester_contexts(
                 batch, c_txt, n, args.tester_context, A1.extract_code_from_response, tok,
                 probes_per_problem=args.feedback_probes,
                 max_feedback_tokens=args.feedback_tokens)
-            if args.tester_context == "runtime" and feedback_stats["feedback_collection_errors"] == len(batch):
+            if args.tester_context in ("runtime", "runtime_compact") and feedback_stats["feedback_collection_errors"] == len(batch):
                 raise RuntimeError("all runtime feedback collections failed; stopping the experiment")
             tp = [encode(tester_messages(row, context)) for row, context in zip(batch, contexts)]
             if any(len(prompt) + args.max_completion_length > 4096 for prompt in tp):
@@ -519,7 +546,9 @@ def main():
             feedback_seconds = time.time() - tf
         t_comp, t_lp, t_txt, t_tr = engine.generate(tester, tp, n, args.max_completion_length)
         t_gen = time.time()
-        coder_r, tester_r, rstats = dual_rewards(batch, c_txt, t_txt, n, mistake_book)
+        coder_r, tester_r, rstats = dual_rewards(
+            batch, c_txt, t_txt, n, mistake_book, selected_indices,
+            args.tester_target_weight)
         t_rew = time.time()
         c_adv, c_zero = group_advantages(coder_r, n)
         t_adv, t_zero = group_advantages(tester_r, n)
@@ -555,6 +584,21 @@ def main():
             log(event="checkpoint", step=step, seconds=time.time() - ts0)
         if stop:
             break
+    if args.save_final_coder and step == args.max_steps:
+        export = out / "coder-hf"
+        if export.exists():
+            raise FileExistsError(export)
+        export.mkdir()
+        state = {key: value.detach().to(device="cpu", dtype=torch.bfloat16)
+                 if value.is_floating_point() else value.detach().cpu()
+                 for key, value in coder.model.state_dict().items()}
+        coder.model.save_pretrained(export, state_dict=state, safe_serialization=True,
+                                   max_shard_size="2GB")
+        for f in MODEL.glob("*"):
+            if f.suffix in (".py", ".json", ".jinja") and not (export / f.name).exists():
+                shutil.copy(f, export / f.name)
+        (export / "COMPLETE").write_text(str(step))
+        log(event="coder_export", step=step, path=str(export))
     log(event="job_end", seconds=time.time() - t_job,
         optimizer_state_dtypes=sorted({str(v.dtype) for s in coder.opt.state.values() for v in s.values()
                                        if torch.is_tensor(v) and v.ndim}))

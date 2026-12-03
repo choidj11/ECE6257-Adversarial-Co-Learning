@@ -182,6 +182,11 @@ class FeedbackTest(unittest.TestCase):
         self.assertIn('"length":2', feedback)
         self.assertIn('"variable":"i"', feedback)
         self.assertLessEqual(count, 384)
+        compact, compact_count = format_feedback(trace, 'E4', Tokenizer(), max_tokens=128)
+        self.assertIn('IndexError', compact)
+        self.assertIn('"variable":"i"', compact)
+        self.assertNotIn('"return"', compact)
+        self.assertLessEqual(compact_count, 128)
 
 
 if __name__ == '__main__':

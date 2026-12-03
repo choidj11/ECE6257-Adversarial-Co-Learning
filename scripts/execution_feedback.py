@@ -26,6 +26,36 @@ def collect_feedback(code, probes):
 
 def format_feedback(trace, variant, tokenizer, max_tokens=384):
     selected={}
+    if variant == 'E4':
+        failures=[entry for entry in trace.get('snapshots',[])
+                  if entry.get('kind') == 'exception']
+        changes=[entry for entry in trace.get('changes',[]) if entry.get('changes',0)]
+        changes.sort(key=lambda entry: (entry.get('probe') not in
+                     {failure.get('probe') for failure in failures},
+                     entry.get('argument',False), -entry.get('changes',0)))
+        if failures:
+            failure=failures[0]
+            selected['failure']={key:failure[key] for key in
+                ('probe','function','line','error','container','length','index','missing_key')
+                if key in failure}
+        if changes:
+            change=changes[0]
+            selected['value_change']={key:change[key] for key in
+                ('probe','line','variable','first','last','changes') if key in change}
+        if trace.get('error'):
+            selected['collection_error']=trace['error']
+        prefix='\n\nExecution clue from fixed probes (no expected answers):\n'
+        while True:
+            content=prefix+json.dumps(selected,separators=(',',':'),ensure_ascii=True)
+            tokens=len(tokenizer.encode(content,add_special_tokens=False))
+            if tokens <= max_tokens:
+                return content,tokens
+            if 'value_change' in selected:
+                selected.pop('value_change')
+            elif 'failure' in selected:
+                selected.pop('failure')
+            else:
+                return '',0
     if variant in ('E1','E3'):
         selected.update({k:trace.get(k) for k in ('branch_total','branch_covered')})
         selected['covered_arcs']=trace.get('covered_arcs',[])[:12]

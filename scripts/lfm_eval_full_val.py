@@ -68,6 +68,7 @@ def main():
     ap.add_argument("--output-dir", type=Path, required=True)
     ap.add_argument("--samples", type=int, default=8)
     ap.add_argument("--workers", type=int, default=14)
+    ap.add_argument("--subset", choices=("all", "held64", "other478"), default="all")
     args = ap.parse_args()
     out = args.output_dir / args.label
     if out.exists():
@@ -75,6 +76,10 @@ def main():
     out.mkdir(parents=True)
 
     rows, held = all_rows()
+    if args.subset == "held64":
+        rows = [r for r in rows if r["extra_info"]["question_id"] in held]
+    elif args.subset == "other478":
+        rows = [r for r in rows if r["extra_info"]["question_id"] not in held]
     pool = ThreadPoolExecutor(args.workers)
     def gt_code(r):
         # HumanEval+ GT_code holds only the function body; prepend the declaration (with imports).
@@ -107,7 +112,8 @@ def main():
                 "sampled_correct": sum(passed[2:])}
     recs = list(pool.map(score, range(len(rows))))
 
-    summary = {"checkpoint": args.checkpoint, "label": args.label, "max_bytes": MAX_BYTES, "timeout_s": TIMEOUT,
+    summary = {"checkpoint": args.checkpoint, "label": args.label, "subset": args.subset,
+               "max_bytes": MAX_BYTES, "timeout_s": TIMEOUT,
                "all": summarize(recs, args.samples),
                "held64": summarize([r for r in recs if r["in_held64"]], args.samples)}
     for src in sorted({r["source"] for r in recs}):
