@@ -14,5 +14,5 @@ module load python/3.11.9
 source scripts/start_sandbox.sh
 trap stop_sandbox EXIT
 start_sandbox
-PYTHONPATH="$PROJECT_ROOT/scripts" "$PROJECT_ROOT/.venv-rl/bin/python" -u \
+PYTHONPATH="$PROJECT_ROOT/scripts" "$PROJECT_ROOT/.venv-grpo/bin/python" -u \
     scripts/runtime_bank_valid_attack.py "$@"
