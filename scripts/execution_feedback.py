@@ -30,7 +30,11 @@ def format_feedback(trace, variant, tokenizer, max_tokens=384):
         failures=[entry for entry in trace.get('snapshots',[])
                   if entry.get('kind') == 'exception']
         changes=[entry for entry in trace.get('changes',[]) if entry.get('changes',0)]
-        failure=failures[0] if failures else None
+        # A failure accompanied by a variable trajectory is more explanatory
+        # than an earlier failure with only an exception name.
+        failure=(max(enumerate(failures), key=lambda pair: (
+            any(change.get('probe') == pair[1].get('probe') for change in changes),
+            'index' in pair[1], -pair[0]))[1] if failures else None)
         if failure:
             selected['failure']={key:failure[key] for key in
                 ('probe','function','line','error','container','length','index','missing_key','inputs','locals')

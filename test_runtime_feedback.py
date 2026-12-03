@@ -199,7 +199,9 @@ class FeedbackTest(unittest.TestCase):
 
         with mock.patch.dict(sys.modules, {'sandbox_fusion': sandbox}):
             from execution_feedback import format_feedback
-        trace = {'snapshots': [{'kind': 'exception', 'probe': 2, 'line': 7,
+        trace = {'snapshots': [{'kind': 'exception', 'probe': 0, 'line': 7,
+                                'error': 'IndexError', 'index': 0, 'length': 0},
+                               {'kind': 'exception', 'probe': 2, 'line': 7,
                                 'error': 'IndexError', 'index': 3, 'length': 3,
                                 'inputs': {'items': [1, 2, 3]}}],
                  'changes': [{'probe': 2, 'line': 5, 'condition': 'i < len(items)',
@@ -208,6 +210,7 @@ class FeedbackTest(unittest.TestCase):
                               'variable': 'j', 'first': 0, 'last': 9, 'changes': 9}]}
         feedback, tokens = format_feedback(trace, 'E5', Tokenizer(), max_tokens=128)
         self.assertIn('IndexError', feedback)
+        self.assertIn('"probe":2', feedback)
         self.assertIn('"variable":"i"', feedback)
         self.assertIn('i < len(items)', feedback)
         self.assertNotIn('"variable":"j"', feedback)
