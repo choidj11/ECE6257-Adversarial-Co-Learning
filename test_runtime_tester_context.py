@@ -4,7 +4,9 @@ from pathlib import Path
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "scripts"))
-from runtime_tester_context import prepare_tester_contexts, select_probes
+from runtime_tester_context import (prepare_tester_contexts, select_probes,
+                                    select_probe_pool, select_informative_probes,
+                                    restrict_trace)
 
 
 class Tokenizer:
@@ -81,6 +83,52 @@ class ContextTest(unittest.TestCase):
             lambda texts: (texts, {}), Tokenizer())
         self.assertEqual(selected, [1])
         self.assertIn("def f", contexts[0])
+
+    def test_adaptive_selection_ignores_oracle_outcomes_and_filters_feedback(self):
+        trace = {"probe_arcs": {"0": [[1, 2]], "1": [[1, 2], [2, 3]],
+                                "2": [[1, 4]], "3": [[1, 2]]},
+                 "snapshots": [{"probe": 2, "kind": "exception", "error": "IndexError"},
+                               {"probe": 1, "kind": "condition"}],
+                 "changes": [{"probe": 2, "variable": "i", "changes": 1},
+                             {"probe": 0, "variable": "j", "changes": 1}],
+                 "probe_outcomes": ["passed", "AssertionError", "passed", "passed"]}
+        selected = select_informative_probes(trace, 2, 4)
+        self.assertEqual(selected, [2, 1])
+        filtered = restrict_trace(trace, selected)
+        self.assertEqual([x["probe"] for x in filtered["changes"]], [2])
+        self.assertNotIn("probe_outcomes", filtered)
+        trace["probe_outcomes"] = ["AssertionError"] * 4
+        self.assertEqual(select_informative_probes(trace, 2, 4), selected)
+
+    def test_adaptive_context_screens_four_but_displays_two(self):
+        tests = ["assert f(1) == 1", "assert f(2) == 2",
+                 "assert f(-1) == 0", "assert f(0) == 0", "assert f(20) == 20"]
+        self.assertEqual(select_probe_pool(tests, 4),
+                         [tests[0], tests[2], tests[3], tests[4]])
+        seen = []
+
+        def collect(codes, probes):
+            seen.extend(probes)
+            return [{"probe_arcs": {"0": [[1, 2]], "1": [[1, 3]],
+                                    "2": [[1, 4]], "3": [[1, 2]]},
+                     "snapshots": [{"kind": "exception", "probe": 2,
+                                    "error": "IndexError"}], "changes": [],
+                     "probe_outcomes": ["passed"] * 4}]
+
+        def format_one(trace, variant, tokenizer, limit):
+            self.assertEqual((variant, limit), ("E5", 128))
+            self.assertEqual([s["probe"] for s in trace["snapshots"]], [2])
+            self.assertNotIn("probe_outcomes", trace)
+            return "clue", 1
+
+        contexts, stats, _ = prepare_tester_contexts(
+            [{"GT_test": tests}], ["def f(x): return x"], 1, "runtime_adaptive",
+            lambda texts: (texts, {}), Tokenizer(), probes_per_problem=2,
+            max_feedback_tokens=128, collect_batch=collect,
+            format_feedback=format_one)
+        self.assertEqual(len(seen[0]), 4)
+        self.assertEqual(stats["feedback_probes_tried_mean"], 4)
+        self.assertIn("clue", contexts[0])
 
     def test_targeted_reward_blends_with_same_grid(self):
         source = (Path(__file__).resolve().parent / "scripts/lfm_dual_grpo_llm.py").read_text()

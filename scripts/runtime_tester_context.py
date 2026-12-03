@@ -13,28 +13,30 @@ def parseable_code(code, function_name=None):
                                     and node.name == function_name for node in ast.walk(tree))
 
 
+def boundary_score(test):
+    """Score call arguments only; assertion expected values are never inspected."""
+    try:
+        tree = ast.parse(str(test))
+        calls = [node for node in ast.walk(tree) if isinstance(node, ast.Call)]
+        nodes = [part for call in calls for argument in (*call.args, *(k.value for k in call.keywords))
+                 for part in ast.walk(argument)]
+        values = [(-node.operand.value if isinstance(node, ast.UnaryOp) and
+                   isinstance(node.op, ast.USub) and isinstance(node.operand, ast.Constant) and
+                   isinstance(node.operand.value, (int, float)) else node.value)
+                  for node in nodes if isinstance(node, (ast.Constant, ast.UnaryOp)) and
+                  (isinstance(node, ast.Constant) or isinstance(node.operand, ast.Constant))]
+    except (SyntaxError, ValueError):
+        return 0
+    return sum(4 if value in (None, 0, -1, "") else
+               2 if isinstance(value, int) and (value < 0 or abs(value) >= 10) else 0
+               for value in values)
+
+
 def select_probes(tests, count):
     """Use an ordinary probe plus a deterministic boundary probe, without using its oracle."""
     tests = list(tests)
     if len(tests) <= count:
         return tests
-    def boundary_score(test):
-        try:
-            tree = ast.parse(str(test))
-            calls = [node for node in ast.walk(tree) if isinstance(node, ast.Call)]
-            # Inspect only call inputs, never the expected answer of an assertion.
-            nodes = [part for call in calls for argument in (*call.args, *(k.value for k in call.keywords))
-                     for part in ast.walk(argument)]
-            values = [(-node.operand.value if isinstance(node, ast.UnaryOp) and
-                       isinstance(node.op, ast.USub) and isinstance(node.operand, ast.Constant) and
-                       isinstance(node.operand.value, (int, float)) else node.value)
-                      for node in nodes if isinstance(node, (ast.Constant, ast.UnaryOp)) and
-                      (isinstance(node, ast.Constant) or isinstance(node.operand, ast.Constant))]
-        except (SyntaxError, ValueError):
-            return 0
-        return sum(4 if value in (None, 0, -1, "") else
-                   2 if isinstance(value, int) and (value < 0 or abs(value) >= 10) else 0
-                   for value in values)
     selected = [0]
     if count > 1:
         selected.append(max(range(1, len(tests)), key=lambda i: (boundary_score(tests[i]), -i)))
@@ -42,10 +44,46 @@ def select_probes(tests, count):
     return [tests[i] for i in selected]
 
 
+def select_probe_pool(tests, count):
+    """Take the first probe plus top boundary candidates for dynamic screening."""
+    tests = list(tests)
+    if len(tests) <= count:
+        return tests
+    ranked = sorted(range(1, len(tests)), key=lambda i: (-boundary_score(tests[i]), i))
+    return [tests[i] for i in [0] + ranked[:count-1]]
+
+
+def select_informative_probes(trace, count, candidates):
+    """Choose candidate branch novelty and exceptions, never oracle outcomes."""
+    arcs = {i: {tuple(arc) for arc in trace.get("probe_arcs", {}).get(str(i), [])}
+            for i in range(candidates)}
+    failures = {entry.get("probe") for entry in trace.get("snapshots", [])
+                if entry.get("kind") == "exception"}
+    chosen, seen = [], set()
+    for _ in range(min(count, candidates)):
+        remaining = [i for i in range(candidates) if i not in chosen]
+        best = max(remaining, key=lambda i: (8 * (i in failures) +
+                                             len(arcs[i] - seen), -i))
+        chosen.append(best)
+        seen.update(arcs[best])
+    return chosen
+
+
+def restrict_trace(trace, selected):
+    """Only selected probe observations may reach the feedback formatter."""
+    result = dict(trace)
+    result["snapshots"] = [entry for entry in trace.get("snapshots", [])
+                           if entry.get("probe") in selected]
+    result["changes"] = [entry for entry in trace.get("changes", [])
+                         if entry.get("probe") in selected]
+    result.pop("probe_outcomes", None)
+    return result
+
+
 def prepare_tester_contexts(rows, coder_texts, n, mode, extract_codes, tokenizer,
                             probes_per_problem=2, max_feedback_tokens=384,
                             collect_batch=None, format_feedback=None):
-    if mode not in ("code", "runtime", "runtime_compact"):
+    if mode not in ("code", "runtime", "runtime_compact", "runtime_adaptive"):
         raise ValueError(f"unsupported tester context: {mode}")
     if len(coder_texts) != len(rows) * n:
         raise ValueError("coder rollout count does not match problems * rollout_n")
@@ -65,18 +103,23 @@ def prepare_tester_contexts(rows, coder_texts, n, mode, extract_codes, tokenizer
         selected_indices.append(selected)
         codes.append(group[selected])
 
-    traces, feedback, feedback_lengths = [], [""] * len(rows), [0] * len(rows)
-    if mode in ("runtime", "runtime_compact"):
+    traces, probes, feedback, feedback_lengths = [], [], [""] * len(rows), [0] * len(rows)
+    if mode in ("runtime", "runtime_compact", "runtime_adaptive"):
         if collect_batch is None or format_feedback is None:
             from execution_feedback import collect_batch as collect, format_feedback as fmt
             collect_batch = collect_batch or collect
             format_feedback = format_feedback or fmt
-        probes = [select_probes(row["GT_test"], probes_per_problem) if mode == "runtime_compact"
+        candidates = max(probes_per_problem, 4) if mode == "runtime_adaptive" else probes_per_problem
+        probes = [select_probe_pool(row["GT_test"], candidates) if mode == "runtime_adaptive"
+                  else select_probes(row["GT_test"], candidates) if mode == "runtime_compact"
                   else list(row["GT_test"])[:probes_per_problem] for row in rows]
         traces = collect_batch(codes, probes)
         if len(traces) != len(rows):
             raise ValueError("runtime collection returned the wrong number of traces")
-        variant = "E4" if mode == "runtime_compact" else "E2"
+        if mode == "runtime_adaptive":
+            traces = [restrict_trace(trace, select_informative_probes(trace, probes_per_problem, len(pool)))
+                      for trace, pool in zip(traces, probes)]
+        variant = "E5" if mode == "runtime_adaptive" else "E4" if mode == "runtime_compact" else "E2"
         formatted = [format_feedback(trace, variant, tokenizer, max_feedback_tokens)
                      for trace in traces]
         feedback, feedback_lengths = map(list, zip(*formatted)) if formatted else ([], [])
@@ -94,6 +137,7 @@ def prepare_tester_contexts(rows, coder_texts, n, mode, extract_codes, tokenizer
         "feedback_no_parseable_code": sum(not parseable_code(code, row.get("extra_info", {}).get("function_name"))
                                           for code, row in zip(codes, rows)),
         "feedback_tokens_mean": sum(feedback_lengths) / max(1, len(feedback_lengths)),
+        "feedback_probes_tried_mean": sum(map(len, probes)) / max(1, len(rows)),
         "feedback_collection_errors": sum(bool(trace.get("error")) for trace in traces),
         "feedback_exception_rate": sum(any(s.get("kind") == "exception"
                                            for s in trace.get("snapshots", []))

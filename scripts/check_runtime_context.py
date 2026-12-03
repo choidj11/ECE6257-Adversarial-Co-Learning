@@ -5,6 +5,7 @@ from pathlib import Path
 
 from transformers import AutoTokenizer
 from execution_feedback import collect_feedback, format_feedback
+from runtime_tester_context import select_informative_probes, restrict_trace
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,6 +26,13 @@ tokenizer = AutoTokenizer.from_pretrained(str(ROOT / "models/LFM3-1.7B"), trust_
                                           local_files_only=True)
 feedback, tokens = format_feedback(trace, "E2", tokenizer)
 assert tokens <= 384 and "IndexError" in feedback and '"variable":"i"' in feedback, feedback
+adaptive = collect_feedback(code, ["pick([])", "pick([1])", "pick([1, 2])", "pick([1, 2, 3])"])
+assert adaptive.get("probe_arcs"), adaptive
+chosen = select_informative_probes(adaptive, 2, 4)
+clue, clue_tokens = format_feedback(restrict_trace(adaptive, chosen), "E5", tokenizer, 128)
+assert clue_tokens <= 128 and "IndexError" in clue and '"variable":"i"' in clue, clue
 print(json.dumps({"passed": True, "branch_covered": trace["branch_covered"],
                   "branch_total": trace["branch_total"], "feedback_tokens": tokens,
-                  "execution_seconds": trace["execution_seconds"], "feedback": feedback}, indent=2))
+                  "execution_seconds": trace["execution_seconds"], "feedback": feedback,
+                  "adaptive_selected": chosen, "adaptive_tokens": clue_tokens,
+                  "adaptive_feedback": clue}, indent=2))

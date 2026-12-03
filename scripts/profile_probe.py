@@ -31,6 +31,7 @@ snapshots = []
 changes = {}
 initial_args = {}
 executed_arcs = set()
+probe_arcs = {}
 last_line = {}
 probe_index = -1
 source_lines = SOURCE.splitlines()
@@ -108,6 +109,7 @@ def track_changes(frame, line):
             arg_count = frame.f_code.co_argcount + frame.f_code.co_kwonlyargcount
             changes[key] = {'kind': 'change', 'probe': probe_index,
                             'function': frame.f_code.co_name, 'line': line,
+                            'condition': conditions[line][0],
                             'variable': name, 'first': current, 'last': current,
                             'changes': 0,
                             'argument': name in frame.f_code.co_varnames[:arg_count]}
@@ -129,6 +131,7 @@ def observe(frame, event, value):
         previous = last_line.get(frame)
         if previous is not None:
             executed_arcs.add((previous, line))
+            probe_arcs.setdefault(probe_index, set()).add((previous, line))
         last_line[frame] = line
         if line in conditions:
             track_changes(frame, line)
@@ -170,6 +173,7 @@ def observe(frame, event, value):
         previous = last_line.pop(frame, None)
         if previous is not None:
             executed_arcs.add((previous, -frame.f_code.co_firstlineno))
+            probe_arcs.setdefault(probe_index, set()).add((previous, -frame.f_code.co_firstlineno))
     return observe
 
 
@@ -198,6 +202,8 @@ try:
     result = {'branch_total':sum(v[0] for v in stats.values()),
               'branch_covered':len(covered_branch_arcs),
               'covered_arcs':[list(a) for a in sorted(covered_branch_arcs)],
+              'probe_arcs':{str(i):[list(a) for a in sorted(arcs & possible_branch_arcs)]
+                            for i, arcs in probe_arcs.items()},
               'missing_arcs':[list(a) for a in sorted(possible_branch_arcs - covered_branch_arcs)],
               'line_total':len(analysis.statements),
               'line_covered':len({line for _, line in executed_arcs if line in analysis.statements}),
@@ -207,5 +213,7 @@ try:
 except Exception as error:
     result={'error':type(error).__name__,'snapshots':snapshots,
             'changes':[item for item in changes.values() if item['changes']],
+            'probe_arcs':{str(i):[list(a) for a in sorted(arcs)]
+                          for i, arcs in probe_arcs.items()},
             'probe_outcomes':outcomes}
 print('__A1_FEEDBACK__'+json.dumps(result, allow_nan=False, default=str))

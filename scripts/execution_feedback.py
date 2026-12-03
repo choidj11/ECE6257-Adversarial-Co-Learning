@@ -26,6 +26,57 @@ def collect_feedback(code, probes):
 
 def format_feedback(trace, variant, tokenizer, max_tokens=384):
     selected={}
+    if variant == 'E5':
+        failures=[entry for entry in trace.get('snapshots',[])
+                  if entry.get('kind') == 'exception']
+        changes=[entry for entry in trace.get('changes',[]) if entry.get('changes',0)]
+        failure=failures[0] if failures else None
+        if failure:
+            selected['failure']={key:failure[key] for key in
+                ('probe','function','line','error','container','length','index','missing_key','inputs','locals')
+                if key in failure}
+        if failure:
+            changes=[entry for entry in changes if entry.get('probe') == failure.get('probe')]
+        if changes:
+            changes.sort(key=lambda entry: (
+                abs(entry.get('line',0)-failure.get('line',0)) if failure else 0,
+                entry.get('argument',False), -entry.get('changes',0)))
+            change=changes[0]
+            selected['value_change']={key:change[key] for key in
+                ('probe','line','condition','variable','first','last') if key in change}
+        else:
+            conditions=[entry for entry in trace.get('snapshots',[])
+                        if entry.get('kind') == 'condition' and
+                        (not failure or entry.get('probe') == failure.get('probe'))]
+            condition=(min(conditions,key=lambda entry: abs(entry.get('line',0)-failure.get('line',0)))
+                       if failure and conditions else conditions[0] if conditions else None)
+            if condition:
+                selected['branch_state']={key:condition[key] for key in
+                    ('probe','line','condition','locals') if key in condition}
+        if trace.get('error'):
+            selected['collection_error']=trace['error']
+        prefix='\n\nExecution clue (candidate values only; no expected answers):\n'
+        while True:
+            content=prefix+json.dumps(selected,separators=(',',':'),ensure_ascii=True)
+            tokens=len(tokenizer.encode(content,add_special_tokens=False))
+            if tokens <= max_tokens:
+                return content,tokens
+            if 'failure' in selected and 'locals' in selected['failure']:
+                selected['failure'].pop('locals')
+            elif 'failure' in selected and 'inputs' in selected['failure']:
+                selected['failure'].pop('inputs')
+            elif 'branch_state' in selected and 'locals' in selected['branch_state']:
+                selected['branch_state'].pop('locals')
+            elif 'value_change' in selected and 'condition' in selected['value_change']:
+                selected['value_change'].pop('condition')
+            elif 'branch_state' in selected:
+                selected.pop('branch_state')
+            elif 'value_change' in selected:
+                selected.pop('value_change')
+            elif 'failure' in selected:
+                selected.pop('failure')
+            else:
+                return '',0
     if variant == 'E4':
         failures=[entry for entry in trace.get('snapshots',[])
                   if entry.get('kind') == 'exception']

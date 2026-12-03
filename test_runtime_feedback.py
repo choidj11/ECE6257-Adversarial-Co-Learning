@@ -188,6 +188,31 @@ class FeedbackTest(unittest.TestCase):
         self.assertNotIn('"return"', compact)
         self.assertLessEqual(compact_count, 128)
 
+    def test_adaptive_feedback_links_failure_to_same_probe_change(self):
+        sandbox = types.ModuleType('sandbox_fusion')
+        sandbox.run_code = lambda *args, **kwargs: None
+        sandbox.RunCodeRequest = object
+
+        class Tokenizer:
+            def encode(self, text, add_special_tokens=False):
+                return text.split()
+
+        with mock.patch.dict(sys.modules, {'sandbox_fusion': sandbox}):
+            from execution_feedback import format_feedback
+        trace = {'snapshots': [{'kind': 'exception', 'probe': 2, 'line': 7,
+                                'error': 'IndexError', 'index': 3, 'length': 3,
+                                'inputs': {'items': [1, 2, 3]}}],
+                 'changes': [{'probe': 2, 'line': 5, 'condition': 'i < len(items)',
+                              'variable': 'i', 'first': 0, 'last': 3, 'changes': 3},
+                             {'probe': 1, 'line': 7, 'condition': 'j < 9',
+                              'variable': 'j', 'first': 0, 'last': 9, 'changes': 9}]}
+        feedback, tokens = format_feedback(trace, 'E5', Tokenizer(), max_tokens=128)
+        self.assertIn('IndexError', feedback)
+        self.assertIn('"variable":"i"', feedback)
+        self.assertIn('i < len(items)', feedback)
+        self.assertNotIn('"variable":"j"', feedback)
+        self.assertLessEqual(tokens, 128)
+
 
 if __name__ == '__main__':
     unittest.main()
