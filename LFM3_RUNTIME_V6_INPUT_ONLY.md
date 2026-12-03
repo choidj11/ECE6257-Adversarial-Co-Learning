@@ -22,6 +22,20 @@ The sole raw difference was on `Leetcode_34042_C`, `maxEvents(events)`, for `eve
 
 The runtime arm yielded four more reference-runnable new calls, but this single-seed, 16-question check produced **no verified discriminating input in either arm**. We therefore have no basis to claim a runtime-value improvement or launch long coder–tester training for this version. This also exposes an oracle problem: checking only whether an input runs on a reference program is weaker than checking whether it is permitted by the problem specification. The local task description for this example states only that the function returns the maximum number of events; it omits interval constraints that would have rejected the reversed interval before scoring.
 
+### Contract-screened, equal-budget comparison
+
+We added a conservative validity screen for all 16 fixed tasks and reran the **saved outputs**, with no new model calls. It binds arguments to the recorded function declaration, checks stated basic types and matrix shape, and rejects reversed event intervals. For file sizes and task durations it also requires nonnegative integers. The screen does not infer unspecified numeric limits or prove full semantic validity. The control is independent second-pass resampling with the same first-draft context, 32 prompts, two-input cap, 160-token completion cap, model, seed, and candidate bank as the runtime arm; only the candidate execution clue differs.
+
+| After screening | No execution clue | Runtime clue |
+| --- | ---: | ---: |
+| Parsed literal calls | 46 | 46 |
+| New calls after removing draft inputs | 31 | 34 |
+| Passed conservative input contract | 21 | 22 |
+| Also runnable on reference, with available candidate | 16 | 18 |
+| Reference–candidate differences | **0** | **0** |
+
+The control lost nine calls to missing/wrong arguments and one to matrix shape. The runtime arm lost eight to arguments, two to matrix shape, one to the reversed event interval, and one to grid shape. Two tasks still had no available selected candidate. The screened scorer completed with zero sandbox failures (PACE job `7521031`). Its exact counts and rejection reasons are in [`input_score_contract.json`](results/runtime-v6/input_score_contract.json).
+
 ## Reproduction and next decision
 
-Generation job `7520676` and dependent sandbox scoring job `7520678` both completed. Exact summaries are in [`results/runtime-v6/`](results/runtime-v6/); full generated inputs remain on PACE under `artifacts/runtime-study-v6/input-only-16/`. A follow-up should first add a validity screen grounded in each problem's input contract, then compare targeted boundary inputs against independent resampling at the same generation and execution budget. Until that screen exists, raw reference–candidate differences cannot be treated as valid attacks.
+Generation job `7520676`, raw sandbox scoring job `7520678`, and contract-screened rescoring job `7521031` all completed. Exact summaries are in [`results/runtime-v6/`](results/runtime-v6/); full generated inputs remain on PACE under `artifacts/runtime-study-v6/input-only-16/`. The matched small experiment does not justify scaling this prompt. A next attempt should improve the input proposal itself, especially missing arguments and underspecified constraints, and pass a small validity/attack gate before any long training.
