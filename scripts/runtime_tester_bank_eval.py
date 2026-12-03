@@ -15,6 +15,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--coder", type=Path, required=True)
     ap.add_argument("--tester", type=Path, default=MODEL)
+    ap.add_argument("--train-file", type=Path, default=TRAIN)
     ap.add_argument("--output", type=Path, required=True)
     ap.add_argument("--tasks", type=int, default=16)
     ap.add_argument("--coder-n", type=int, default=2)
@@ -23,7 +24,7 @@ def main():
     if args.output.exists():
         raise FileExistsError(args.output)
     args.output.mkdir(parents=True)
-    rows = pq.read_table(TRAIN).slice(0, args.tasks).to_pylist()
+    rows = pq.read_table(args.train_file).slice(0, args.tasks).to_pylist()
     assert len(rows) == args.tasks
     from vllm import LLM, SamplingParams
     from transformers import AutoTokenizer
@@ -65,6 +66,7 @@ def main():
                         trust_remote_code=True)
     summary = {"tasks": args.tasks, "coder_n": args.coder_n, "tester_n": args.tester_n,
                "question_ids": qids, "coder": str(args.coder), "tester": str(args.tester),
+               "train_file": str(args.train_file),
                "seed": 2026, "candidate_selected": selected_by_mode["code"], "modes": {}}
     for mode in modes:
         prompts = [encode(tester_messages(r, ctx)) for r, ctx in zip(rows, context_by_mode[mode])]
