@@ -63,7 +63,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--bank-dir", type=Path, required=True)
     ap.add_argument("--train-file", type=Path, required=True)
+    ap.add_argument("--response-dir", type=Path)
+    ap.add_argument("--modes", nargs="+", default=["code", "runtime_adaptive", "runtime_mismatch"])
+    ap.add_argument("--output", type=Path)
     args = ap.parse_args()
+    response_dir = args.response_dir or args.bank_dir
+    output_path = args.output or response_dir / "valid_attack.json"
     summary = json.loads((args.bank_dir / "summary.json").read_text())
     bank = json.loads((args.bank_dir / "coder_bank.json").read_text())
     rows = pq.read_table(args.train_file).slice(0, summary["tasks"]).to_pylist()
@@ -72,8 +77,8 @@ def main():
     selected = [codes[i * summary["coder_n"] + summary["candidate_selected"][i]]
                 for i in range(summary["tasks"])]
     jobs, tags, assertions_by_job = [], [], []
-    for mode in ("code", "runtime_adaptive", "runtime_mismatch"):
-        texts = json.loads((args.bank_dir / f"tester_{mode}.json").read_text())
+    for mode in args.modes:
+        texts = json.loads((response_dir / f"tester_{mode}.json").read_text())
         assert len(texts) == summary["tasks"] * summary["tester_n"]
         for i, text in enumerate(texts):
             task = i // summary["tester_n"]
@@ -84,7 +89,7 @@ def main():
     with ThreadPoolExecutor(max_workers=8) as executor:
         outcomes = list(executor.map(score_pair, jobs))
     metrics = {}
-    for mode in ("code", "runtime_adaptive", "runtime_mismatch"):
+    for mode in args.modes:
         records = [(task, statements, scores, error)
                    for (tag, task), statements, (scores, error)
                    in zip(tags, assertions_by_job, outcomes) if tag == mode]
@@ -109,7 +114,7 @@ def main():
                          "unique_gt_valid_per_task": sum(map(len, unique_valid.values())) / summary["tasks"],
                          "sandbox_failures": failed}
         print(json.dumps({"mode": mode, **metrics[mode]}), flush=True)
-    (args.bank_dir / "valid_attack.json").write_text(json.dumps(metrics, indent=2) + "\n")
+    output_path.write_text(json.dumps(metrics, indent=2) + "\n")
 
 
 if __name__ == "__main__":
