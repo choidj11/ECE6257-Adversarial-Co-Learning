@@ -333,9 +333,9 @@ def heldout_eval(engine, coder, tok, samples=8):
     for row, go, so in zip(held, g, s):
         info = row["extra_info"]
         for text in [go.outputs[0].text] + [o.text for o in so.outputs]:
-            jobs.append(extract_code(text) + "\n\ncandidate = " + info["function_name"] + "\n" + row["test"])
+            jobs.append(extract_code(text) + "\n\ncandidate = " + info["function_name"] + "\n" + row["test"] + "\n\ncheck(candidate)\n")
     with ThreadPoolExecutor(16) as ex:
-        ok = [r[0] for r in ex.map(isolated_run, jobs)]
+        ok = [r[0] for r in ex.map(lambda job: isolated_run(job, timeout=20, max_bytes=4*1024*1024), jobs)]
     k = 1 + samples
     n = len(held)
     gp = [ok[t * k] for t in range(n)]
