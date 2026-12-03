@@ -1,0 +1,49 @@
+{
+  "max_tokens": 2048,
+  "records": [
+    {
+      "row_index": 2,
+      "question_id": "Leetcode_10621_C",
+      "sample_index": 0,
+      "finish_reason": "length",
+      "output_tokens": 2048,
+      "closed_fence": false,
+      "parseable_target_code": false,
+      "code_length": 7705,
+      "output_tail": "ximum possible increase for any element is k (by always pairing it with some other element). So the final max is at most original max + k. Also, can we always achieve original max + k? Yes, as long as"
+    },
+    {
+      "row_index": 2,
+      "question_id": "Leetcode_10621_C",
+      "sample_index": 1,
+      "finish_reason": "stop",
+      "output_tokens": 1895,
+      "closed_fence": false,
+      "parseable_target_code": false,
+      "code_length": 6992,
+      "output_tail": "ns([4, 7, 1, 3], 10) == 17\n    >>> max_element_after_operations([], 5) == 0\n    >>> max_element_after_operations([7, 3, 2], 0) == 7\n    \"\"\"\n    if not arr:\n        return 0\n    return max(arr) + k\n```"
+    },
+    {
+      "row_index": 10,
+      "question_id": "Leetcode_34915_I",
+      "sample_index": 0,
+      "finish_reason": "stop",
+      "output_tokens": 1392,
+      "closed_fence": true,
+      "parseable_target_code": true,
+      "code_length": 6045,
+      "output_tail": "t:\n                    water_trapped += current_boundary_height - grid[nr][nc]\n                else:\n                    heapq.heappush(heap, (-grid[nr][nc], nr, nc))\n    \n    return water_trapped\n```"
+    },
+    {
+      "row_index": 10,
+      "question_id": "Leetcode_34915_I",
+      "sample_index": 1,
+      "finish_reason": "length",
+      "output_tokens": 2048,
+      "closed_fence": false,
+      "parseable_target_code": false,
+      "code_length": 9176,
+      "output_tail": "             else:\n                #                       heapq.heappush(heap, (-grid[nr][nc], nr, nc))\n                #       return max_water\n                #   This matches known solutions for \""
+    }
+  ]
+}
