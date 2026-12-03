@@ -1,0 +1,20 @@
+{
+  "revision": {
+    "parsed_assertions": 80,
+    "gt_valid_assertions": 64,
+    "gt_valid_attacks": 13,
+    "attack_fraction_of_gt_valid": 0.203125,
+    "attacked_tasks": 4,
+    "unique_gt_valid_per_task": 3.5625,
+    "sandbox_failures": []
+  },
+  "execution": {
+    "parsed_assertions": 77,
+    "gt_valid_assertions": 61,
+    "gt_valid_attacks": 12,
+    "attack_fraction_of_gt_valid": 0.19672131147540983,
+    "attacked_tasks": 4,
+    "unique_gt_valid_per_task": 3.5,
+    "sandbox_failures": []
+  }
+}
