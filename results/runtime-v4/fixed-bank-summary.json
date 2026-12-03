@@ -1,0 +1,128 @@
+{
+  "tasks": 16,
+  "coder_n": 2,
+  "tester_n": 2,
+  "question_ids": [
+    "Leetcode_13240_I",
+    "Leetcode_6616_C",
+    "Leetcode_10621_C",
+    "Leetcode_12187_I",
+    "Leetcode_3169_I",
+    "Leetcode_29942_C",
+    "Leetcode_3969_I",
+    "Apps_467_C",
+    "Leetcode_34042_C",
+    "Leetcode_38149_I",
+    "Leetcode_34915_I",
+    "Apps_9707_C",
+    "Leetcode_17873_I",
+    "Leetcode_25430_I",
+    "Leetcode_30951_C",
+    "Leetcode_3441_C"
+  ],
+  "coder": "artifacts/runtime-study-v3/code/coder-hf",
+  "tester": "/storage/ice1/1/5/jli3596/a1-jack/runtime-dual-grpo/models/LFM3-1.7B",
+  "train_file": "artifacts/study/train128_fast.parquet",
+  "seed": 2026,
+  "candidate_selected": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0
+  ],
+  "modes": {
+    "code": {
+      "candidate_valid": 14,
+      "submitted_tests": 225,
+      "gt_consistent_tests": 162,
+      "executable_tests": 223,
+      "invalid_tests": 63,
+      "gt_consistent_fraction": 0.72,
+      "unique_executable_tests_per_task": 12.125,
+      "failure_fraction_on_seen_candidate_all_executable": 0.18834080717488788,
+      "attacked_tasks": 5,
+      "generated_test_executions": 223,
+      "context_stats": {
+        "tester_context": "code",
+        "feedback_candidate_nonfirst": 3,
+        "feedback_no_parseable_code": 2,
+        "feedback_invalid_reasons": {
+          "unclosed_fence": 2
+        },
+        "feedback_wrong_output_rate": 0.0,
+        "feedback_tokens_mean": 0.0,
+        "feedback_probes_tried_mean": 0.0,
+        "feedback_collection_errors": 0,
+        "feedback_exception_rate": 0.0,
+        "feedback_change_rate": 0.0,
+        "context_tokens_mean": 426.9375
+      }
+    },
+    "runtime_adaptive": {
+      "candidate_valid": 14,
+      "submitted_tests": 224,
+      "gt_consistent_tests": 176,
+      "executable_tests": 216,
+      "invalid_tests": 48,
+      "gt_consistent_fraction": 0.7857142857142857,
+      "unique_executable_tests_per_task": 11.3125,
+      "failure_fraction_on_seen_candidate_all_executable": 0.27314814814814814,
+      "attacked_tasks": 5,
+      "generated_test_executions": 216,
+      "context_stats": {
+        "tester_context": "runtime_adaptive",
+        "feedback_candidate_nonfirst": 3,
+        "feedback_no_parseable_code": 2,
+        "feedback_invalid_reasons": {
+          "unclosed_fence": 2
+        },
+        "feedback_wrong_output_rate": 0.0,
+        "feedback_tokens_mean": 44.3125,
+        "feedback_probes_tried_mean": 4.0,
+        "feedback_collection_errors": 2,
+        "feedback_exception_rate": 0.0,
+        "feedback_change_rate": 0.75,
+        "context_tokens_mean": 470.375
+      }
+    },
+    "runtime_mismatch": {
+      "candidate_valid": 14,
+      "submitted_tests": 200,
+      "gt_consistent_tests": 142,
+      "executable_tests": 193,
+      "invalid_tests": 58,
+      "gt_consistent_fraction": 0.71,
+      "unique_executable_tests_per_task": 9.75,
+      "failure_fraction_on_seen_candidate_all_executable": 0.2694300518134715,
+      "attacked_tasks": 7,
+      "generated_test_executions": 193,
+      "context_stats": {
+        "tester_context": "runtime_mismatch",
+        "feedback_candidate_nonfirst": 3,
+        "feedback_no_parseable_code": 2,
+        "feedback_invalid_reasons": {
+          "unclosed_fence": 2
+        },
+        "feedback_wrong_output_rate": 0.1875,
+        "feedback_tokens_mean": 52.1875,
+        "feedback_probes_tried_mean": 4.0,
+        "feedback_collection_errors": 2,
+        "feedback_exception_rate": 0.0,
+        "feedback_change_rate": 0.75,
+        "context_tokens_mean": 478.25
+      }
+    }
+  }
+}
