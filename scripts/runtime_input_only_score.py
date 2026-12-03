@@ -10,6 +10,7 @@ from sandbox_fusion import RunCodeRequest, run_code
 
 from lfm_grpo_gt import A1
 from runtime_input_only import calls_from_text, input_key
+from runtime_input_validity import validate
 
 
 def score_inputs(job):
@@ -86,20 +87,28 @@ def main():
             parsed = calls_from_text(text, function, limit=2)
             old = {input_key(item) for item in seen[draft_index]}
             novel = [item for item in parsed if input_key(item) not in old]
-            jobs.append((rows[task]["GT_code"], candidates[task], function, novel))
-            meta.append((arm, task, draft_index, len(parsed), novel))
+            accepted, rejected = [], []
+            for item in novel:
+                ok, reason = validate(rows[task], item)
+                (accepted if ok else rejected).append(item if ok else reason)
+            jobs.append((rows[task]["GT_code"], candidates[task], function, accepted))
+            meta.append((arm, task, draft_index, len(parsed), len(novel), rejected, accepted))
     with ThreadPoolExecutor(max_workers=8) as executor:
         outcomes = list(executor.map(score_inputs, jobs))
     metrics = {arm: {"parsed_literal_inputs": 0, "novel_literal_inputs": 0,
+                     "contract_valid_inputs": 0, "contract_rejections": {},
                      "gt_runnable_inputs": 0, "discriminating_inputs": 0,
                      "unique_discriminating_inputs": 0, "discriminated_tasks": [],
                      "candidate_unavailable_tasks": [], "sandbox_failures": [],
                      "discriminating_cases": []} for arm in ("control", "runtime")}
     unique = {arm: set() for arm in metrics}
-    for (arm, task, draft_index, parsed_count, novel), (result, error) in zip(meta, outcomes):
+    for (arm, task, draft_index, parsed_count, novel_count, rejected, accepted), (result, error) in zip(meta, outcomes):
         item = metrics[arm]
         item["parsed_literal_inputs"] += parsed_count
-        item["novel_literal_inputs"] += len(novel)
+        item["novel_literal_inputs"] += novel_count
+        item["contract_valid_inputs"] += len(accepted)
+        for reason in rejected:
+            item["contract_rejections"][reason] = item["contract_rejections"].get(reason, 0) + 1
         if error:
             item["sandbox_failures"].append([draft_index, error])
             continue
@@ -107,7 +116,7 @@ def main():
             if task not in item["candidate_unavailable_tasks"]:
                 item["candidate_unavailable_tasks"].append(task)
             continue
-        for call, (gt_ok, candidate_ok, mismatch) in zip(novel, result["cases"]):
+        for call, (gt_ok, candidate_ok, mismatch) in zip(accepted, result["cases"]):
             if gt_ok:
                 item["gt_runnable_inputs"] += 1
             if gt_ok and mismatch:
