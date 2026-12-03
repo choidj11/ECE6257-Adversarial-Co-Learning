@@ -53,12 +53,31 @@ probe selection did not increase the observed exception count relative to the
 prior compact-runtime study (7/128); the protocol differs, so this is a
 descriptive comparison only.
 
-## Independent validation status
+## Independent validation on the other 478 tasks
 
-The remaining 478 validation tasks were submitted with the corrected
-`scripts/lfm_eval_full_val.py --subset other478` harness. PACE jobs:
-adaptive `7512870`, code-only `7513085`. **Results are pending verification.**
-No 478-task pass@1 or pass@8 result should be inferred from the development
-set. The remote browser session disconnected before both summary files could
-be checked. Check `artifacts/runtime-study-v3/eval-other478/{adaptive,code}/summary.json`
-and the two Slurm exit codes before reporting an independent result.
+The remaining 478 validation tasks were evaluated with the corrected
+`scripts/lfm_eval_full_val.py --subset other478` harness. PACE jobs adaptive
+`7512870` and code-only `7513085` both completed with exit code 0. Both arms
+scored the same 478 task IDs, and the reference solution passed the harness
+on the same 447/478 tasks. These figures are from each arm's `summary.json`;
+`tasks.jsonl` contains 478 records per arm.
+
+| Arm | Greedy pass@1, 1024 tokens | Sampled pass@1 | Pass@8 | Greedy pass@1, 4096 tokens |
+| --- | ---: | ---: | ---: | ---: |
+| Code only | 339/478 (70.92%) | 69.56% | 396/478 (82.85%) | 347/478 (72.59%) |
+| Code + adaptive runtime | 337/478 (70.50%) | 70.08% | 396/478 (82.85%) | 338/478 (70.71%) |
+
+Adaptive runtime loses two net greedy solves at 1,024 tokens: it alone solves
+9 tasks, while code-only alone solves 11. Pass@8 is tied; each arm alone
+solves four tasks. Sampled pass@1 is 0.52 percentage points higher for the
+adaptive arm, while greedy pass@1 at 4,096 tokens is 1.88 points lower. The
+64-task development-set advantage therefore did not reproduce as a consistent
+improvement on the independent set.
+
+On the 136 HumanEval+ tasks, greedy pass@1 is 71.32% for adaptive and 72.06%
+for code-only. On the 342 MBPP+ tasks it is 70.18% and 70.47%. Pass@8 is
+identical within both benchmarks: 86.03% for HumanEval+ and 81.58% for MBPP+.
+
+The observed increase in training attack rate is a tester-side diagnostic,
+not evidence that coder quality improved. More work is needed on the 20/128
+unparseable candidate exposures and on probes that reach meaningful failures.
