@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Coder evaluation on the full Code-A1 validation set (HumanEval+ 164 + MBPP+ 378 = 542 tasks).
 
-Same prompt, decoding and harness as lfm_eval_vllm.py (Jack's 64-task protocol), with two changes:
+Same prompt and decoding as lfm_eval_vllm.py (Jack's 64-task protocol), with three changes:
   * all 542 tasks instead of the seed-2026 first 64;
-  * check(candidate) is called after the tests. The 64-task protocol (lfm_eval_vllm.py and the
-    in-process eval) never calls it, so there a task "passes" whenever the code defines the function;
+  * check(candidate) is called after the tests. The older lfm_eval_vllm.py
+    protocol omitted that call; the current in-process evaluation includes it;
   * the 128 KB program-size limit is raised to 4 MB, because 22 tasks have test files larger
     than 128 KB and could not pass even with the GT solution.
 Before scoring, every GT solution is run through the same harness to establish the ceiling.
