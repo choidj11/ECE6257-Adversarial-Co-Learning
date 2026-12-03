@@ -1,0 +1,49 @@
+{
+  "control": {
+    "parsed_literal_inputs": 46,
+    "novel_literal_inputs": 31,
+    "gt_runnable_inputs": 16,
+    "discriminating_inputs": 0,
+    "unique_discriminating_inputs": 0,
+    "discriminated_tasks": [],
+    "candidate_unavailable_tasks": [
+      2,
+      10
+    ],
+    "sandbox_failures": [],
+    "discriminating_cases": []
+  },
+  "runtime": {
+    "parsed_literal_inputs": 46,
+    "novel_literal_inputs": 34,
+    "gt_runnable_inputs": 20,
+    "discriminating_inputs": 1,
+    "unique_discriminating_inputs": 1,
+    "discriminated_tasks": [
+      8
+    ],
+    "candidate_unavailable_tasks": [
+      2,
+      10
+    ],
+    "sandbox_failures": [],
+    "discriminating_cases": [
+      {
+        "task": 8,
+        "draft": 17,
+        "input": {
+          "args": [],
+          "kwargs": {
+            "events": [
+              [
+                5,
+                1
+              ]
+            ]
+          }
+        },
+        "candidate_returned": true
+      }
+    ]
+  }
+}

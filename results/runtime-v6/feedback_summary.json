@@ -1,0 +1,28 @@
+{
+  "tasks": 16,
+  "drafts": 32,
+  "seed": 2026,
+  "draft_source": "tester_runtime_adaptive.json",
+  "inputs_per_draft": 2,
+  "candidate_selection": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0
+  ],
+  "nonempty_clues": 23,
+  "collection_errors": 4,
+  "mean_clue_tokens": 60.59375
+}
