@@ -420,7 +420,7 @@ def main():
     ap.add_argument("--max-completion-length", type=int, default=1024)
     ap.add_argument("--micro-batch", type=int, default=16)
     ap.add_argument("--vllm-mem", type=float, default=0.3)
-    ap.add_argument("--tester-context", choices=("none", "code", "runtime", "runtime_compact", "runtime_adaptive"), default="none",
+    ap.add_argument("--tester-context", choices=("none", "code", "runtime", "runtime_compact", "runtime_adaptive", "runtime_mismatch"), default="none",
                     help="none reproduces the black-box baseline; code is the context control")
     ap.add_argument("--feedback-probes", type=int, default=2)
     ap.add_argument("--feedback-tokens", type=int, default=384)
@@ -538,7 +538,7 @@ def main():
                 batch, c_txt, n, args.tester_context, A1.extract_code_from_response, tok,
                 probes_per_problem=args.feedback_probes,
                 max_feedback_tokens=args.feedback_tokens)
-            if args.tester_context in ("runtime", "runtime_compact", "runtime_adaptive") and feedback_stats["feedback_collection_errors"] == len(batch):
+            if args.tester_context in ("runtime", "runtime_compact", "runtime_adaptive", "runtime_mismatch") and feedback_stats["feedback_collection_errors"] == len(batch):
                 raise RuntimeError("all runtime feedback collections failed; stopping the experiment")
             tp = [encode(tester_messages(row, context)) for row, context in zip(batch, contexts)]
             if any(len(prompt) + args.max_completion_length > 4096 for prompt in tp):

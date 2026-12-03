@@ -216,6 +216,29 @@ class FeedbackTest(unittest.TestCase):
         self.assertNotIn('"variable":"j"', feedback)
         self.assertLessEqual(tokens, 128)
 
+    def test_wrong_output_clue_omits_expected_answer(self):
+        sandbox = types.ModuleType('sandbox_fusion')
+        sandbox.run_code = lambda *args, **kwargs: None
+        sandbox.RunCodeRequest = object
+
+        class Tokenizer:
+            def encode(self, text, add_special_tokens=False):
+                return text.split()
+
+        with mock.patch.dict(sys.modules, {'sandbox_fusion': sandbox}):
+            from execution_feedback import format_feedback
+        trace = {'probe_verdicts': {'2': 'assertion_failed'},
+                 'last_returns': {'2': {'function': 'f', 'line': 5,
+                                       'inputs': {'x': 3}, 'return': 7}},
+                 'changes': [{'probe': 2, 'line': 4, 'condition': 'x > 2',
+                              'variable': 'x', 'first': 3, 'last': 4, 'changes': 1}]}
+        clue, tokens = format_feedback(trace, 'E6', Tokenizer(), 128)
+        self.assertIn('"verdict":"assertion_failed"', clue)
+        self.assertIn('"return":7', clue)
+        self.assertIn('"inputs":{"x":3}', clue)
+        self.assertNotIn('expected', clue.lower().split('{', 1)[-1])
+        self.assertLessEqual(tokens, 128)
+
 
 if __name__ == '__main__':
     unittest.main()

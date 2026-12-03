@@ -29,6 +29,7 @@ filename = str(Path('candidate.py').resolve())
 Path(filename).write_text(SOURCE)
 snapshots = []
 changes = {}
+last_returns = {}
 initial_args = {}
 executed_arcs = set()
 probe_arcs = {}
@@ -163,11 +164,16 @@ def observe(frame, event, value):
                 snapshots.pop(victim)
         if len(snapshots) < 16:
             snapshots.append(entry)
-    elif event == 'return' and len(snapshots) < 16:
-        snapshots.append({'kind': 'return', 'probe': probe_index,
-                          'function': frame.f_code.co_name,
-                          'line': line, 'locals': selected_locals(frame),
-                          'return': limited_value(value)})
+    elif event == 'return':
+        entry = {'kind': 'return', 'probe': probe_index,
+                 'function': frame.f_code.co_name,
+                 'line': line, 'inputs': initial_args.get(frame, {}),
+                 'locals': selected_locals(frame),
+                 'return': limited_value(value)}
+        if len(snapshots) < 16:
+            snapshots.append(entry)
+        if frame.f_code.co_name == globals().get('TARGET_FUNCTION'):
+            last_returns[str(probe_index)] = entry
     if event == 'return':
         initial_args.pop(frame, None)
         previous = last_line.pop(frame, None)
@@ -208,10 +214,12 @@ try:
               'line_total':len(analysis.statements),
               'line_covered':len({line for _, line in executed_arcs if line in analysis.statements}),
               'snapshots':snapshots,
+              'last_returns':last_returns,
               'changes':[item for item in changes.values() if item['changes']],
               'probe_outcomes':outcomes}
 except Exception as error:
     result={'error':type(error).__name__,'snapshots':snapshots,
+            'last_returns':last_returns,
             'changes':[item for item in changes.values() if item['changes']],
             'probe_arcs':{str(i):[list(a) for a in sorted(arcs)]
                           for i, arcs in probe_arcs.items()},

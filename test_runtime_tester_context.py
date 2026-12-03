@@ -6,7 +6,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parent / "scripts"))
 from runtime_tester_context import (prepare_tester_contexts, select_probes,
                                     select_probe_pool, select_informative_probes,
-                                    restrict_trace)
+                                    restrict_trace, candidate_parse_reason)
 
 
 class Tokenizer:
@@ -129,6 +129,21 @@ class ContextTest(unittest.TestCase):
         self.assertEqual(len(seen[0]), 4)
         self.assertEqual(stats["feedback_probes_tried_mean"], 4)
         self.assertIn("clue", contexts[0])
+
+    def test_mismatch_probe_preferred_and_expected_answer_filtered(self):
+        trace = {"probe_arcs": {"0": [[1, 2]], "1": [[1, 3]],
+                                "2": [[1, 4]], "3": [[1, 5]]},
+                 "snapshots": [], "changes": [],
+                 "last_returns": {"3": {"probe": 3, "return": 7}},
+                 "probe_outcomes": ["passed", "passed", "passed", "AssertionError"]}
+        chosen = select_informative_probes(trace, 2, 4, use_assertion_failures=True)
+        self.assertEqual(chosen[0], 3)
+        filtered = restrict_trace(trace, chosen, include_verdicts=True)
+        self.assertEqual(filtered["probe_verdicts"], {"3": "assertion_failed"})
+        self.assertNotIn("probe_outcomes", filtered)
+        self.assertEqual(candidate_parse_reason("def f(:", "f"), "syntax_error")
+        self.assertEqual(candidate_parse_reason("def g(): pass", "f"), "missing_target_function")
+        self.assertEqual(candidate_parse_reason("def f(:", "f", "```python\ndef f(:"), "unclosed_fence")
 
     def test_targeted_reward_blends_with_same_grid(self):
         source = (Path(__file__).resolve().parent / "scripts/lfm_dual_grpo_llm.py").read_text()

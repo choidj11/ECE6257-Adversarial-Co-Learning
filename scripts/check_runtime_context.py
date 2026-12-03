@@ -31,8 +31,18 @@ assert adaptive.get("probe_arcs"), adaptive
 chosen = select_informative_probes(adaptive, 2, 4)
 clue, clue_tokens = format_feedback(restrict_trace(adaptive, chosen), "E5", tokenizer, 128)
 assert clue_tokens <= 128 and "IndexError" in clue and '"variable":"i"' in clue, clue
+wrong = collect_feedback("def pick(x):\n    return x + 1\n", ["assert pick(2) == 4"], "pick")
+assert wrong.get("probe_outcomes") == ["AssertionError"], wrong
+assert wrong.get("last_returns", {}).get("0", {}).get("return") == 3, wrong
+wrong_selected = select_informative_probes(wrong, 1, 1, use_assertion_failures=True)
+wrong_clue, wrong_tokens = format_feedback(
+    restrict_trace(wrong, wrong_selected, include_verdicts=True), "E6", tokenizer, 128)
+assert wrong_tokens <= 128 and '"verdict":"assertion_failed"' in wrong_clue, wrong_clue
+assert '"return":3' in wrong_clue and '"x":2' in wrong_clue, wrong_clue
+assert "== 4" not in wrong_clue and '"expected"' not in wrong_clue, wrong_clue
 print(json.dumps({"passed": True, "branch_covered": trace["branch_covered"],
                   "branch_total": trace["branch_total"], "feedback_tokens": tokens,
                   "execution_seconds": trace["execution_seconds"], "feedback": feedback,
                   "adaptive_selected": chosen, "adaptive_tokens": clue_tokens,
-                  "adaptive_feedback": clue}, indent=2))
+                  "adaptive_feedback": clue, "wrong_output_tokens": wrong_tokens,
+                  "wrong_output_feedback": wrong_clue}, indent=2))

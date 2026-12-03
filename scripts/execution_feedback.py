@@ -9,9 +9,10 @@ from sandbox_fusion import run_code, RunCodeRequest
 PROFILER = Path(__file__).with_name('profile_probe.py').read_text()
 
 
-def collect_feedback(code, probes):
+def collect_feedback(code, probes, target_function=None):
     started=time.monotonic()
-    script=f'SOURCE={str(code)!r}\nTESTS={list(map(str,probes))!r}\n'+PROFILER
+    script=(f'SOURCE={str(code)!r}\nTESTS={list(map(str,probes))!r}\n'
+            f'TARGET_FUNCTION={target_function!r}\n'+PROFILER)
     try:
         response=run_code(RunCodeRequest(code=script, language='python', run_timeout=10),
                           max_attempts=1, client_timeout=20)
@@ -26,6 +27,60 @@ def collect_feedback(code, probes):
 
 def format_feedback(trace, variant, tokenizer, max_tokens=384):
     selected={}
+    if variant == 'E6':
+        verdicts=trace.get('probe_verdicts',{})
+        returns=trace.get('last_returns',{})
+        failed=next((int(i) for i in verdicts if i in returns),None)
+        if failed is not None:
+            record=returns[str(failed)]
+            selected['observed_failure']={
+                'probe':failed,'verdict':'assertion_failed',
+                **{key:record[key] for key in ('function','line','inputs','return') if key in record}}
+        else:
+            failures=[entry for entry in trace.get('snapshots',[])
+                      if entry.get('kind') == 'exception']
+            if failures:
+                failure=failures[0]
+                failed=failure.get('probe')
+                selected['exception']={key:failure[key] for key in
+                    ('probe','function','line','error','container','length','index','missing_key','inputs')
+                    if key in failure}
+        changes=[entry for entry in trace.get('changes',[]) if entry.get('changes',0)
+                 and (failed is None or entry.get('probe') == failed)]
+        if changes:
+            change=max(changes,key=lambda entry: entry.get('changes',0))
+            selected['value_change']={key:change[key] for key in
+                ('probe','line','condition','variable','first','last') if key in change}
+        elif failed is None:
+            condition=next((entry for entry in trace.get('snapshots',[])
+                            if entry.get('kind') == 'condition'),None)
+            if condition:
+                selected['branch_state']={key:condition[key] for key in
+                    ('probe','line','condition','locals') if key in condition}
+        if trace.get('error'):
+            selected['collection_error']=trace['error']
+        prefix='\n\nExecution clue (actual candidate values; expected answers withheld):\n'
+        while True:
+            content=prefix+json.dumps(selected,separators=(',',':'),ensure_ascii=True)
+            tokens=len(tokenizer.encode(content,add_special_tokens=False))
+            if tokens <= max_tokens:
+                return content,tokens
+            if 'branch_state' in selected and 'locals' in selected['branch_state']:
+                selected['branch_state'].pop('locals')
+            elif 'value_change' in selected and 'condition' in selected['value_change']:
+                selected['value_change'].pop('condition')
+            elif 'observed_failure' in selected and 'inputs' in selected['observed_failure']:
+                selected['observed_failure'].pop('inputs')
+            elif 'exception' in selected and 'inputs' in selected['exception']:
+                selected['exception'].pop('inputs')
+            elif 'branch_state' in selected:
+                selected.pop('branch_state')
+            elif 'value_change' in selected:
+                selected.pop('value_change')
+            elif 'observed_failure' in selected or 'exception' in selected:
+                selected.pop('observed_failure' if 'observed_failure' in selected else 'exception')
+            else:
+                return '',0
     if variant == 'E5':
         failures=[entry for entry in trace.get('snapshots',[])
                   if entry.get('kind') == 'exception']
@@ -141,6 +196,10 @@ def format_feedback(trace, variant, tokenizer, max_tokens=384):
             return prefix+'{"collection_error":"feedback too long"}',len(tokenizer.encode(prefix))+12
 
 
-def collect_batch(codes, probes):
+def collect_batch(codes, probes, target_functions=None):
+    if target_functions is None:
+        target_functions = [None] * len(codes)
+    if len(codes) != len(probes) or len(codes) != len(target_functions):
+        raise ValueError('codes, probes, and target_functions must have equal length')
     with ThreadPoolExecutor(max_workers=4) as executor:
-        return list(executor.map(collect_feedback,codes,probes))
+        return list(executor.map(collect_feedback,codes,probes,target_functions))
