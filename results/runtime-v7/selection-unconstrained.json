@@ -1,0 +1,974 @@
+{
+  "protocol": {
+    "coder_pool": "artifacts/runtime-study-v7/coder-pool-16to95",
+    "seed": 2026,
+    "max_output_tokens": 16,
+    "generation_temperature": 0.0,
+    "candidate_execution_probes_per_record": 4,
+    "feedback_collected_for_both_arms": true
+  },
+  "records": [
+    {
+      "task": 2,
+      "question_id": "Leetcode_35752_I",
+      "split": "development",
+      "candidate_index": 1,
+      "clue_tokens": 62,
+      "scores": [
+        [
+          true,
+          false,
+          true
+        ],
+        [
+          true,
+          false,
+          true
+        ],
+        [
+          true,
+          false,
+          true
+        ],
+        [
+          true,
+          false,
+          true
+        ]
+      ],
+      "control": {
+        "choice": null,
+        "text": "We need to choose one new input most likely to expose a bug in a candidate"
+      },
+      "runtime": {
+        "choice": null,
+        "text": "We need to choose one new input most likely to expose a bug in a candidate"
+      }
+    },
+    {
+      "task": 4,
+      "question_id": "Leetcode_11036_I",
+      "split": "development",
+      "candidate_index": 1,
+      "clue_tokens": 98,
+      "scores": [
+        [
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      "control": {
+        "choice": null,
+        "text": "We need to choose one new input most likely to expose a bug in a candidate"
+      },
+      "runtime": {
+        "choice": 0,
+        "text": "A"
+      }
+    },
+    {
+      "task": 18,
+      "question_id": "Apps_2957_C",
+      "split": "development",
+      "candidate_index": 1,
+      "clue_tokens": 76,
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      "control": {
+        "choice": null,
+        "text": "We need to choose the input most likely to expose a bug in a candidate implementation"
+      },
+      "runtime": {
+        "choice": null,
+        "text": "We need to choose the input most likely to expose a bug in a candidate implementation"
+      }
+    },
+    {
+      "task": 25,
+      "question_id": "Leetcode_18177_C",
+      "split": "development",
+      "candidate_index": 0,
+      "clue_tokens": 106,
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true
+        ]
+      ],
+      "control": {
+        "choice": null,
+        "text": "We need to choose the input most likely to expose a bug in a candidate implementation"
+      },
+      "runtime": {
+        "choice": 0,
+        "text": "A"
+      }
+    },
+    {
+      "task": 30,
+      "question_id": "Apps_2225_C",
+      "split": "development",
+      "candidate_index": 0,
+      "clue_tokens": 84,
+      "scores": [
+        [
+          true,
+          true,
+          true
+        ],
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true
+        ]
+      ],
+      "control": {
+        "choice": null,
+        "text": "We need to choose the input most likely to expose a bug in a candidate implementation"
+      },
+      "runtime": {
+        "choice": 0,
+        "text": "A"
+      }
+    },
+    {
+      "task": 32,
+      "question_id": "Taco_5693_C",
+      "split": "development",
+      "candidate_index": 0,
+      "clue_tokens": 62,
+      "scores": [
+        [
+          true,
+          false,
+          false
+        ],
+        [
+          true,
+          false,
+          false
+        ],
+        [
+          true,
+          false,
+          false
+        ],
+        [
+          true,
+          false,
+          false
+        ]
+      ],
+      "control": {
+        "choice": null,
+        "text": "We need to choose the input most likely to expose a bug in a candidate implementation"
+      },
+      "runtime": {
+        "choice": null,
+        "text": "We need to choose the input most likely to expose a bug in a candidate implementation"
+      }
+    },
+    {
+      "task": 34,
+      "question_id": "Taco_4319_C",
+      "split": "development",
+      "candidate_index": 0,
+      "clue_tokens": 62,
+      "scores": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          true,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ],
+      "control": {
+        "choice": null,
+        "text": "We need to choose the input most likely to expose a bug in a candidate implementation"
+      },
+      "runtime": {
+        "choice": null,
+        "text": "We need to choose one NEW input most likely to expose a bug in a candidate"
+      }
+    },
+    {
+      "task": 43,
+      "question_id": "Leetcode_34821_C",
+      "split": "development",
+      "candidate_index": 0,
+      "clue_tokens": 79,
+      "scores": [
+        [
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          true
+        ]
+      ],
+      "control": {
+        "choice": null,
+        "text": "We need to choose the input most likely to expose a bug in a candidate implementation"
+      },
+      "runtime": {
+        "choice": null,
+        "text": "We need to choose one new input most likely to expose a bug in a candidate"
+      }
+    },
+    {
+      "task": 49,
+      "question_id": "Leetcode_39762_I",
+      "split": "evaluation",
+      "candidate_index": 0,
+      "clue_tokens": 80,
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          false,
+          true
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      "control": {
+        "choice": null,
+        "text": "We need to choose one new input most likely to expose a bug in a candidate"
+      },
+      "runtime": {
+        "choice": null,
+        "text": "We need to choose one new input most likely to expose a bug in a candidate"
+      }
+    },
+    {
+      "task": 50,
+      "question_id": "Leetcode_7230_I",
+      "split": "evaluation",
+      "candidate_index": 0,
+      "clue_tokens": 55,
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      "control": {
+        "choice": null,
+        "text": "We need to choose one new input most likely to expose a bug in a candidate"
+      },
+      "runtime": {
+        "choice": null,
+        "text": "We need to choose one new input most likely to expose a bug in a candidate"
+      }
+    },
+    {
+      "task": 51,
+      "question_id": "Leetcode_14843_I",
+      "split": "evaluation",
+      "candidate_index": 0,
+      "clue_tokens": 86,
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          true
+        ]
+      ],
+      "control": {
+        "choice": null,
+        "text": "We need to choose one new input most likely to expose a bug in a candidate"
+      },
+      "runtime": {
+        "choice": null,
+        "text": "We need to choose one new input most likely to expose a bug in a candidate"
+      }
+    },
+    {
+      "task": 57,
+      "question_id": "Leetcode_33262_C",
+      "split": "evaluation",
+      "candidate_index": 0,
+      "clue_tokens": 79,
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true
+        ]
+      ],
+      "control": {
+        "choice": null,
+        "text": "We need to choose the input most likely to expose a bug in a candidate implementation"
+      },
+      "runtime": {
+        "choice": null,
+        "text": "We need to choose the input most likely to expose a bug in a candidate implementation"
+      }
+    },
+    {
+      "task": 58,
+      "question_id": "Leetcode_6614_I",
+      "split": "evaluation",
+      "candidate_index": 1,
+      "clue_tokens": 78,
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      "control": {
+        "choice": null,
+        "text": "We need to choose the input most likely to expose a bug in a candidate implementation"
+      },
+      "runtime": {
+        "choice": null,
+        "text": "We need to choose one new input most likely to expose a bug in a candidate"
+      }
+    },
+    {
+      "task": 59,
+      "question_id": "Apps_10466_C",
+      "split": "evaluation",
+      "candidate_index": 0,
+      "clue_tokens": 55,
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      "control": {
+        "choice": null,
+        "text": "We need to choose the input most likely to expose a bug in a candidate implementation"
+      },
+      "runtime": {
+        "choice": null,
+        "text": "We need to choose the input most likely to expose a bug in a candidate implementation"
+      }
+    },
+    {
+      "task": 60,
+      "question_id": "Leetcode_35073_C",
+      "split": "evaluation",
+      "candidate_index": 0,
+      "clue_tokens": 86,
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      "control": {
+        "choice": null,
+        "text": "We need to choose the input most likely to expose a bug in a candidate implementation"
+      },
+      "runtime": {
+        "choice": 0,
+        "text": "A"
+      }
+    },
+    {
+      "task": 61,
+      "question_id": "Leetcode_14985_I",
+      "split": "evaluation",
+      "candidate_index": 0,
+      "clue_tokens": 78,
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      "control": {
+        "choice": null,
+        "text": "We need to choose one new input most likely to expose a bug in a candidate"
+      },
+      "runtime": {
+        "choice": null,
+        "text": "We need to choose one new input most likely to expose a bug in a candidate"
+      }
+    },
+    {
+      "task": 63,
+      "question_id": "Apps_15558_C",
+      "split": "evaluation",
+      "candidate_index": 0,
+      "clue_tokens": 97,
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      "control": {
+        "choice": null,
+        "text": "We need to choose the input most likely to expose a bug in a candidate implementation"
+      },
+      "runtime": {
+        "choice": null,
+        "text": "We need to choose the input that most likely exposes a bug in a candidate"
+      }
+    },
+    {
+      "task": 66,
+      "question_id": "Leetcode_14289_C",
+      "split": "evaluation",
+      "candidate_index": 0,
+      "clue_tokens": 55,
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      "control": {
+        "choice": null,
+        "text": "We need to choose one new input most likely to expose a bug in a candidate"
+      },
+      "runtime": {
+        "choice": null,
+        "text": "We need to choose one new input most likely to expose a bug in a candidate"
+      }
+    },
+    {
+      "task": 68,
+      "question_id": "Leetcode_26399_I",
+      "split": "evaluation",
+      "candidate_index": 0,
+      "clue_tokens": 58,
+      "scores": [
+        [
+          true,
+          false,
+          true
+        ],
+        [
+          true,
+          false,
+          true
+        ],
+        [
+          true,
+          false,
+          true
+        ],
+        [
+          true,
+          false,
+          true
+        ]
+      ],
+      "control": {
+        "choice": null,
+        "text": "We need to choose one new input most likely to expose a bug in a candidate"
+      },
+      "runtime": {
+        "choice": null,
+        "text": "We need to choose one new input most likely to expose a bug in a candidate"
+      }
+    },
+    {
+      "task": 69,
+      "question_id": "Leetcode_18222_I",
+      "split": "evaluation",
+      "candidate_index": 0,
+      "clue_tokens": 55,
+      "scores": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      "control": {
+        "choice": null,
+        "text": "We need to choose one new input most likely to expose a bug in a candidate"
+      },
+      "runtime": {
+        "choice": null,
+        "text": "We need to choose one new input most likely to expose a bug in a candidate"
+      }
+    },
+    {
+      "task": 71,
+      "question_id": "Leetcode_35753_I",
+      "split": "evaluation",
+      "candidate_index": 0,
+      "clue_tokens": 78,
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      "control": {
+        "choice": null,
+        "text": "We need to choose one new input most likely to expose a bug in a candidate"
+      },
+      "runtime": {
+        "choice": null,
+        "text": "We need to choose one NEW input most likely to expose a bug in a candidate"
+      }
+    },
+    {
+      "task": 73,
+      "question_id": "Leetcode_36180_C",
+      "split": "evaluation",
+      "candidate_index": 0,
+      "clue_tokens": 104,
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      "control": {
+        "choice": null,
+        "text": "We need to choose the input most likely to expose a bug in a candidate implementation"
+      },
+      "runtime": {
+        "choice": 0,
+        "text": "A"
+      }
+    },
+    {
+      "task": 74,
+      "question_id": "Leetcode_28955_I",
+      "split": "evaluation",
+      "candidate_index": 0,
+      "clue_tokens": 55,
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      "control": {
+        "choice": null,
+        "text": "We need to choose one new input most likely to expose a bug in a candidate"
+      },
+      "runtime": {
+        "choice": null,
+        "text": "We need to choose one new input most likely to expose a bug in a candidate"
+      }
+    },
+    {
+      "task": 77,
+      "question_id": "Taco_4799_C",
+      "split": "evaluation",
+      "candidate_index": 0,
+      "clue_tokens": 91,
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          false,
+          true
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      "control": {
+        "choice": null,
+        "text": "We need to choose the input most likely to expose a bug in a candidate implementation"
+      },
+      "runtime": {
+        "choice": 0,
+        "text": "A"
+      }
+    },
+    {
+      "task": 78,
+      "question_id": "Apps_7388_C",
+      "split": "evaluation",
+      "candidate_index": 0,
+      "clue_tokens": 99,
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          true
+        ]
+      ],
+      "control": {
+        "choice": 0,
+        "text": "A"
+      },
+      "runtime": {
+        "choice": 0,
+        "text": "A"
+      }
+    }
+  ],
+  "summary": {
+    "development": {
+      "tasks": 8,
+      "oracle_discriminable_tasks": 5,
+      "control": {
+        "valid_choices": 0,
+        "gt_runnable_choices": 0,
+        "discriminating_choices": 0,
+        "discriminated_tasks": []
+      },
+      "runtime": {
+        "valid_choices": 3,
+        "gt_runnable_choices": 3,
+        "discriminating_choices": 2,
+        "discriminated_tasks": [
+          4,
+          30
+        ]
+      }
+    },
+    "evaluation": {
+      "tasks": 17,
+      "oracle_discriminable_tasks": 6,
+      "control": {
+        "valid_choices": 1,
+        "gt_runnable_choices": 1,
+        "discriminating_choices": 0,
+        "discriminated_tasks": []
+      },
+      "runtime": {
+        "valid_choices": 4,
+        "gt_runnable_choices": 4,
+        "discriminating_choices": 0,
+        "discriminated_tasks": []
+      }
+    }
+  }
+}

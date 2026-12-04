@@ -68,6 +68,7 @@ def main():
     ap.add_argument("--bank-dir", type=Path, required=True)
     ap.add_argument("--train-file", type=Path, required=True)
     ap.add_argument("--output", type=Path, required=True)
+    ap.add_argument("--constrained-choice", action="store_true")
     args = ap.parse_args()
     if args.output.exists():
         raise FileExistsError(args.output)
@@ -108,25 +109,30 @@ def main():
         messages, tokenize=False, add_generation_prompt=True, enable_thinking=False)
     max_prompt = max(len(tok.encode(encode(messages), add_special_tokens=False))
                      for arm in prompts for messages in prompts[arm])
-    if max_prompt + 16 > 4096:
+    output_cap = 4 if args.constrained_choice else 16
+    if max_prompt + output_cap > 4096:
         raise ValueError(f"prompt too long: {max_prompt}")
     print(json.dumps({"records": len(records), "max_prompt_tokens": max_prompt,
                       "nonempty_clues": sum(bool(clue) for clue, _ in clues),
                       "mean_clue_tokens": sum(tokens for _, tokens in clues) / max(1, len(clues)),
                       "collection_errors": sum(bool(trace.get("error")) for trace in traces)}), flush=True)
     from vllm import LLM, SamplingParams
+    from vllm.sampling_params import StructuredOutputsParams
     engine = LLM(model=str(MODEL), tokenizer=str(MODEL), dtype="bfloat16",
                  seed=2026, max_model_len=4096, gpu_memory_utilization=0.75,
                  trust_remote_code=True)
     selected = {"protocol": {"coder_pool": str(args.bank_dir), "seed": 2026,
-                             "max_output_tokens": 16, "generation_temperature": 0.0,
+                             "max_output_tokens": output_cap, "generation_temperature": 0.0,
+                             "constrained_choice": args.constrained_choice,
                              "candidate_execution_probes_per_record": 4,
                              "feedback_collected_for_both_arms": True},
                 "records": []}
     predictions = {}
+    structured = StructuredOutputsParams(choice=list(LETTERS)) if args.constrained_choice else None
     for arm in ("control", "runtime"):
         outputs = engine.generate([encode(messages) for messages in prompts[arm]],
-            SamplingParams(n=1, temperature=0.0, max_tokens=16, seed=2026))
+            SamplingParams(n=1, temperature=0.0, max_tokens=output_cap, seed=2026,
+                           structured_outputs=structured))
         predictions[arm] = [(parse_choice(req.outputs[0].text or ""), req.outputs[0].text or "")
                             for req in outputs]
     for index, record in enumerate(records):
