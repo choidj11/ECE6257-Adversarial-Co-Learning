@@ -9,6 +9,7 @@ import pyarrow.parquet as pq
 
 from lfm_grpo_gt import A1
 from runtime_bank_valid_attack import clean_assertions, score_pair
+from runtime_tester_context import parseable_code
 
 
 def distinct(statements):
@@ -29,6 +30,9 @@ def main():
     codes, _ = A1.extract_code_from_response(bank["coder_texts"])
     candidates = [codes[i * summary["coder_n"] + summary["candidate_selected"][i]]
                   for i in range(summary["tasks"])]
+    available = [parseable_code(code, row["extra_info"]["function_name"])
+                 for code, row in zip(candidates, rows)]
+    excluded = [i for i, ok in enumerate(available) if not ok]
     drafts = json.loads((args.bank_dir / "tester_runtime_adaptive.json").read_text())
     responses = {arm: json.loads((args.response_dir / f"tester_{arm}.json").read_text())
                  for arm in ("revision", "execution")}
@@ -36,6 +40,8 @@ def main():
                for x in responses.values())
     jobs, meta = [], []
     for task in range(summary["tasks"]):
+        if not available[task]:
+            continue
         sl = slice(task * summary["tester_n"], (task + 1) * summary["tester_n"])
         base = distinct([stmt for text in drafts[sl] for stmt in clean_assertions(text)])
         for arm in ("revision", "execution"):
@@ -48,6 +54,7 @@ def main():
     with ThreadPoolExecutor(max_workers=8) as pool:
         scored = list(pool.map(score_pair, jobs))
     result = {arm: {"unique_base_assertions": 0, "unique_new_assertions": 0,
+                    "eligible_tasks": sum(available), "excluded_candidate_tasks": excluded,
                     "unique_base_gt_valid_attacks": 0, "unique_new_gt_valid_attacks": 0,
                     "base_attacked_tasks": [], "newly_attacked_tasks": [],
                     "combined_attacked_tasks": [], "sandbox_failures": []}
