@@ -1,0 +1,30 @@
+{
+  "revision": {
+    "parsed_assertions": 75,
+    "eligible_tasks": 14,
+    "excluded_candidate_tasks": [
+      2,
+      10
+    ],
+    "gt_valid_assertions": 60,
+    "gt_valid_attacks": 9,
+    "attack_fraction_of_gt_valid": 0.15,
+    "attacked_tasks": 2,
+    "unique_gt_valid_per_task": 3.7857142857142856,
+    "sandbox_failures": []
+  },
+  "execution": {
+    "parsed_assertions": 72,
+    "eligible_tasks": 14,
+    "excluded_candidate_tasks": [
+      2,
+      10
+    ],
+    "gt_valid_assertions": 57,
+    "gt_valid_attacks": 8,
+    "attack_fraction_of_gt_valid": 0.14035087719298245,
+    "attacked_tasks": 2,
+    "unique_gt_valid_per_task": 3.7142857142857144,
+    "sandbox_failures": []
+  }
+}
