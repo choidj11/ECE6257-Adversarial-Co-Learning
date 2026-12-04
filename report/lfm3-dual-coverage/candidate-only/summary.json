@@ -1,0 +1,50 @@
+{
+  "checkpoint": "artifacts/lfm3-kodcode-coverage-mb2/candidate-only/ckpt/step-2422/coder",
+  "label": "candidate-only",
+  "max_bytes": 4194304,
+  "timeout_s": 20,
+  "all": {
+    "tasks": 542,
+    "gt_solvable": 506,
+    "greedy_pass_at_1": 0.7675276752767528,
+    "greedy_truncated": 1,
+    "greedy4096_pass_at_1": 0.7638376383763837,
+    "greedy4096_truncated": 0,
+    "sampled_pass_at_1": 0.7442343173431735,
+    "pass_at_8": 0.8523985239852399,
+    "correct_samples": 3227
+  },
+  "held64": {
+    "tasks": 64,
+    "gt_solvable": 59,
+    "greedy_pass_at_1": 0.71875,
+    "greedy_truncated": 0,
+    "greedy4096_pass_at_1": 0.703125,
+    "greedy4096_truncated": 0,
+    "sampled_pass_at_1": 0.673828125,
+    "pass_at_8": 0.796875,
+    "correct_samples": 345
+  },
+  "humanevalplus": {
+    "tasks": 164,
+    "gt_solvable": 130,
+    "greedy_pass_at_1": 0.8353658536585366,
+    "greedy_truncated": 1,
+    "greedy4096_pass_at_1": 0.8170731707317073,
+    "greedy4096_truncated": 0,
+    "sampled_pass_at_1": 0.7820121951219512,
+    "pass_at_8": 0.9207317073170732,
+    "correct_samples": 1026
+  },
+  "mbppplus": {
+    "tasks": 378,
+    "gt_solvable": 376,
+    "greedy_pass_at_1": 0.7380952380952381,
+    "greedy_truncated": 0,
+    "greedy4096_pass_at_1": 0.7407407407407407,
+    "greedy4096_truncated": 0,
+    "sampled_pass_at_1": 0.7278439153439153,
+    "pass_at_8": 0.8227513227513228,
+    "correct_samples": 2201
+  }
+}

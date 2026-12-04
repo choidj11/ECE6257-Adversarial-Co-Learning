@@ -21,8 +21,7 @@ from pathlib import Path
 
 import pyarrow.parquet as pq
 
-from lfm3_dual_baseline import extract_code, isolated_run
-from lfm_grpo_gt import MODEL, ROOT
+from lfm3_dual_baseline import MODEL, ROOT, extract_code, isolated_run
 from lfm3_passk_eval import pass_at_k
 
 MAX_BYTES = 4 * 1024 * 1024
@@ -69,6 +68,12 @@ def main():
     ap.add_argument("--samples", type=int, default=8)
     ap.add_argument("--workers", type=int, default=14)
     args = ap.parse_args()
+    checkpoint = Path(args.checkpoint)
+    if not (checkpoint / "config.json").is_file():
+        ap.error(f"checkpoint config missing: {checkpoint}")
+    if checkpoint.parent.name.startswith("step-") and checkpoint.parent.parent.name == "ckpt":
+        if not (checkpoint.parent / "COMPLETE").is_file():
+            ap.error(f"checkpoint is incomplete: {checkpoint}")
     out = args.output_dir / args.label
     if out.exists():
         raise FileExistsError(out)

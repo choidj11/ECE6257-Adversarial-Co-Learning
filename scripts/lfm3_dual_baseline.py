@@ -272,7 +272,9 @@ def main():
                 coder_samples.append((ca, cb, cr))
                 tester_samples.append((ta, tb, tr))
                 details.append({"question_id": key, "coder_reward": cr, "tester_reward": tr,
-                                "valid_tests": len(valid), "gt_passed": gt_passed, "gt_total": gt_total})
+                                "valid_tests": len(valid), "gt_passed": gt_passed, "gt_total": gt_total,
+                                "coder_completion_tokens": cb.numel(),
+                                "tester_completion_tokens": tb.numel()})
                 if feedback is not None:
                     details[-1]["coverage_feedback"] = feedback
                 mistake_book.setdefault(key, [])

@@ -46,6 +46,7 @@ from pathlib import Path
 from typing import List
 
 from lfm_grpo_gt import A1, MODEL, ROOT, TRAIN
+from feedback_signals import COVERAGE_ARMS, annotate_coverage, format_pilot_feedback
 
 TESTER_SYSTEM = "You are a helpful test case generation assistant."
 # Code-A1's non-SFT tester prompt (trainer_a1.py) with the Buggy Code section removed (black-box).
@@ -90,6 +91,64 @@ def tester_messages(row):
     return [{"role": "system", "content": TESTER_SYSTEM},
             {"role": "user", "content": TESTER_USER.format(question=row["clean_description"],
                                                            signature=info["function_declaration"])}]
+
+
+def coverage_tester_prompts(rows, completions, n, arm, tokenizer, encode, limit):
+    from execution_feedback import collect_batch
+
+    codes, _ = A1.extract_code_from_response(completions)
+    candidates = []
+    for i, row in enumerate(rows):
+        name = row["extra_info"]["function_name"]
+        candidate = ""
+        for code in codes[i * n:(i + 1) * n]:
+            try:
+                tree = ast.parse(code)
+            except (SyntaxError, TypeError, ValueError):
+                continue
+            if any(isinstance(node, ast.FunctionDef) and node.name == name for node in tree.body):
+                candidate = code
+                break
+        candidates.append(candidate)
+
+    traces = {}
+    if arm in COVERAGE_ARMS:
+        indices = [i for i, code in enumerate(candidates) if code]
+        results = collect_batch([candidates[i] for i in indices], [rows[i]["GT_test"][:2] for i in indices])
+        traces = dict(zip(indices, results))
+    prompts, errors, labeled = [], 0, 0
+    for i, (row, code) in enumerate(zip(rows, candidates)):
+        messages = tester_messages(row)
+        content = messages[-1]["content"]
+        if code:
+            content += "\nCandidate solution:\n```python\n" + code + "\n```\n"
+
+        def with_context(feedback):
+            return encode([*messages[:-1], {**messages[-1], "content": content + feedback}])
+
+        prompt = with_context("")
+        if len(prompt) > limit:
+            content = messages[-1]["content"]
+            prompt = with_context("")
+            code = ""
+        if arm in COVERAGE_ARMS and code:
+            trace = traces[i]
+            errors += bool(trace.get("error"))
+            trace = annotate_coverage(code, trace)
+            budget = 384
+            while budget:
+                rendered = [format_pilot_feedback(trace, style, tokenizer, budget)[0]
+                            for style in COVERAGE_ARMS]
+                encoded = [with_context(text) for text in rendered]
+                overflow = max(map(len, encoded)) - limit
+                if overflow <= 0:
+                    prompt = encoded[COVERAGE_ARMS.index(arm)]
+                    labeled += rendered[0] != rendered[1]
+                    break
+                budget = max(0, budget - overflow)
+        prompts.append(prompt)
+    return prompts, {"coverage_collection_errors": errors, "coverage_label_visible": labeled,
+                     "coverage_candidates": sum(bool(code) for code in candidates)}
 
 
 def dual_rewards(rows, coder_texts, tester_texts, n, mistake_book):
@@ -394,6 +453,9 @@ def main():
     ap.add_argument("--max-completion-length", type=int, default=1024)
     ap.add_argument("--micro-batch", type=int, default=16)
     ap.add_argument("--vllm-mem", type=float, default=0.3)
+    ap.add_argument("--tester-feedback", choices=("black-box", "candidate-only", *COVERAGE_ARMS),
+                    default="black-box")
+    ap.add_argument("--shuffle-training", action="store_true", help="Shuffle all training rows with seed 42")
     args = ap.parse_args()
     for k, v in (("RANK", "0"), ("LOCAL_RANK", "0"), ("WORLD_SIZE", "1"), ("MASTER_ADDR", "127.0.0.1"),
                  ("MASTER_PORT", str(29500 + os.getpid() % 1000))):
@@ -405,15 +467,26 @@ def main():
 
     random.seed(42)
     torch.manual_seed(42)
-    rows = pq.read_table(args.train_file).slice(0, args.problems).to_pylist()
+    table = pq.read_table(args.train_file)
+    if args.shuffle_training:
+        order = list(range(table.num_rows))
+        random.Random(42).shuffle(order)
+        table = table.take(order[:args.problems])
+    rows = table.slice(0, args.problems).to_pylist()
     assert len(rows) == args.problems
     out, ckpt_dir = args.output, args.output / "ckpt"
     ckpt_dir.mkdir(parents=True, exist_ok=True)
     protocol = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(args).items()
                 if k not in ("output", "stop_after_step", "save_at", "keep", "eval_every", "micro_batch")}
     protocol.update(model=str(MODEL), question_ids=[r["extra_info"]["question_id"] for r in rows],
-                    reward="Code-A1 acg_llm, alpha 0.5, black-box tester, shared n x n grid, Mistake Book",
+                    reward="Code-A1 acg_llm, alpha 0.5, black-box tester, shared n x n grid, Mistake Book"
+                    if args.tester_feedback == "black-box"
+                    else "Code-A1 acg_llm, alpha 0.5, shared n x n grid, Mistake Book",
                     precision="fp32 master+AdamW, bf16 autocast")
+    if args.tester_feedback == "black-box":
+        protocol.pop("tester_feedback")
+    if not args.shuffle_training:
+        protocol.pop("shuffle_training")
     proto_path = out / "protocol.json"
     if proto_path.exists():
         assert json.loads(proto_path.read_text()) == protocol, "protocol changed; refusing to resume"
@@ -431,6 +504,8 @@ def main():
                    add_special_tokens=False)["input_ids"]
     coder_prompts = [encode(r["prompt"]) for r in rows]
     tester_prompts = [encode(tester_messages(r)) for r in rows]
+    if max(map(len, coder_prompts + tester_prompts)) + args.max_completion_length > 4096:
+        raise ValueError("A training prompt plus its completion exceeds the 4096-token vLLM context")
 
     coder, tester = Policy("coder", args, args.max_steps), Policy("tester", args, args.max_steps)
     MistakeBook = load_mistake_book_class()
@@ -485,6 +560,10 @@ def main():
         batch = [rows[k] for k in idx]
         cp, tp = [coder_prompts[k] for k in idx], [tester_prompts[k] for k in idx]
         c_comp, c_lp, c_txt, c_tr = engine.generate(coder, cp, n, args.max_completion_length)
+        coverage_stats = {}
+        if args.tester_feedback != "black-box":
+            tp, coverage_stats = coverage_tester_prompts(
+                batch, c_txt, n, args.tester_feedback, tok, encode, 4096 - args.max_completion_length)
         t_comp, t_lp, t_txt, t_tr = engine.generate(tester, tp, n, args.max_completion_length)
         t_gen = time.time()
         coder_r, tester_r, rstats = dual_rewards(batch, c_txt, t_txt, n, mistake_book)
@@ -504,7 +583,7 @@ def main():
                    "clipped_ratio": mean(c_tr), **cs},
             tester={"reward": mean(tester_r), "zero_std_groups": t_zero, "length": mean([len(c) for c in t_comp]),
                     "clipped_ratio": mean(t_tr), **ts},
-            **rstats)
+            **coverage_stats, **rstats)
         torch.cuda.reset_peak_memory_stats()
         if step == 1:
             (out / "samples_step1.json").write_text(json.dumps(

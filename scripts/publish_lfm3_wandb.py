@@ -2,7 +2,10 @@
 """Backfill the completed LFM3 baseline run into Weights & Biases."""
 import argparse
 import json
+import math
+import os
 import statistics
+import time
 from pathlib import Path
 
 import wandb
@@ -12,12 +15,83 @@ def mean(values):
     return statistics.fmean(values) if values else 0.0
 
 
+def verify_eval_smoke(path, metrics):
+    def matches(record):
+        return all(isinstance(record.get(key), (int, float))
+                   and math.isclose(record[key], value) for key, value in metrics.items())
+
+    repaired = False
+    for _ in range(6):
+        remote = wandb.Api().run(path)
+        if any(matches(row) for row in remote.history(samples=10, pandas=False)):
+            if matches(remote.summary):
+                return True
+            if not repaired:
+                remote.summary.update(metrics)
+                repaired = True
+        time.sleep(5)
+    return False
+
+
+def publish_eval_smoke(args):
+    from dotenv import dotenv_values
+
+    root = Path(__file__).resolve().parents[1]
+    key = dotenv_values(root / ".env").get("WANDB_API_KEY")
+    if key:
+        os.environ.setdefault("WANDB_API_KEY", key)
+    metrics = {}
+    task_ids = None
+    for arm in ("base", "coverage-arcs", "branch-predicates"):
+        path = args.eval_smoke / f"{arm}.jsonl"
+        rows = [json.loads(line) for line in path.read_text().splitlines()]
+        ids = [(row["data_source"], row["question_id"]) for row in rows]
+        if not rows or len(set(ids)) != len(ids) or (task_ids is not None and ids != task_ids):
+            raise ValueError(f"Expected the same unique tasks in each arm: {path}")
+        task_ids = ids
+        metrics.update({
+            f"eval/{arm}/tasks": len(rows),
+            f"eval/{arm}/greedy_coder_pass_at_1": mean([r["coder_passed"] for r in rows]),
+            f"eval/{arm}/tester_valid_per_query": mean([r["tester_valid"] for r in rows]),
+        })
+
+    with wandb.init(
+        entity=args.entity, project=args.project, id=args.smoke_id, name=args.smoke_id,
+        job_type="eval-smoke", mode=args.smoke_mode,
+        dir=str(args.eval_smoke.resolve()),
+        settings=wandb.Settings(console="off", disable_git=True),
+        save_code=False,
+        config={"model": "LiquidAI/LFM3-1.7B", "checkpoint_steps": 8,
+                "max_new_tokens": 1024, "decoding": "greedy"},
+    ) as run:
+        run.log(metrics)
+        run.summary.update(metrics)
+        path = f"{run.entity}/{run.project}/{run.id}"
+        url = run.url if args.smoke_mode == "online" else None
+        local_directory = str(Path(run.dir).parent)
+    receipt = {"mode": args.smoke_mode, "path": path, "url": url, "metrics": metrics,
+               "local_directory": local_directory, "verified": False}
+    if args.smoke_mode == "online":
+        receipt["verified"] = verify_eval_smoke(path, metrics)
+    (args.eval_smoke / f"wandb-{args.smoke_mode}.json").write_text(
+        json.dumps(receipt, indent=2) + "\n")
+    print(json.dumps(receipt, indent=2))
+    if args.smoke_mode == "online" and not receipt["verified"]:
+        raise RuntimeError("W&B readback did not match the local metrics")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--entity", default="6257-final-proj")
     parser.add_argument("--project", default="6257-adversarial-co-training")
     parser.add_argument("--steps", type=Path, default=Path("artifacts/lfm3-dual-resumable/steps.jsonl"))
+    parser.add_argument("--eval-smoke", type=Path)
+    parser.add_argument("--smoke-mode", choices=("online", "offline"), default="online")
+    parser.add_argument("--smoke-id", default="lfm3-coverage-eval-smoke")
     args = parser.parse_args()
+    if args.eval_smoke:
+        publish_eval_smoke(args)
+        return
 
     latest = {}
     with args.steps.open() as handle:
