@@ -1,0 +1,13 @@
+{
+  "train_file": "artifacts/study/train128_fast.parquet",
+  "offset": 16,
+  "tasks": 80,
+  "coder_n": 2,
+  "coder": "artifacts/runtime-study-v3/code/coder-hf",
+  "seed": 2026,
+  "temperature": 0.7,
+  "top_p": 0.95,
+  "max_output_tokens": 1024,
+  "max_prompt_tokens": 650,
+  "length_stops": 45
+}

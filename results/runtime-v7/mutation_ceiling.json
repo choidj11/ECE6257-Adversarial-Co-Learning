@@ -1,0 +1,2560 @@
+{
+  "protocol": {
+    "source_offset": 16,
+    "development_relative_rows": [
+      0,
+      47
+    ],
+    "evaluation_relative_rows": [
+      48,
+      79
+    ],
+    "development_candidate_selection": "reference-test-failing hard sample",
+    "evaluation_candidate_selection": "first parseable sample, without test outcome",
+    "seed_source": "literal inputs only from provided GT tests; expected values withheld",
+    "mutations_per_seed": 4
+  },
+  "summary": {
+    "development": {
+      "selected_tasks": 13,
+      "tasks_with_literal_seed": 8,
+      "gt_runnable_mutations": 28,
+      "discriminating_mutations": 14,
+      "discriminated_tasks": [
+        2,
+        4,
+        25,
+        30,
+        43
+      ],
+      "failures": [
+        [
+          0,
+          "no_literal_seed"
+        ],
+        [
+          3,
+          "no_literal_seed"
+        ],
+        [
+          24,
+          "no_literal_seed"
+        ],
+        [
+          26,
+          "no_literal_seed"
+        ],
+        [
+          44,
+          "no_literal_seed"
+        ]
+      ]
+    },
+    "evaluation": {
+      "selected_tasks": 26,
+      "tasks_with_literal_seed": 20,
+      "gt_runnable_mutations": 73,
+      "discriminating_mutations": 12,
+      "discriminated_tasks": [
+        49,
+        51,
+        55,
+        57,
+        62,
+        68,
+        77,
+        78
+      ],
+      "failures": [
+        [
+          48,
+          "no_literal_seed"
+        ],
+        [
+          52,
+          "no_literal_seed"
+        ],
+        [
+          54,
+          "no_literal_seed"
+        ],
+        [
+          64,
+          "no_literal_seed"
+        ],
+        [
+          65,
+          "no_literal_seed"
+        ],
+        [
+          75,
+          "no_literal_seed"
+        ]
+      ]
+    }
+  },
+  "records": [
+    {
+      "split": "development",
+      "task": 0,
+      "question_id": "Leetcode_9545_I",
+      "candidate_index": 1,
+      "seed": null,
+      "mutations": [],
+      "scores": [],
+      "error": "no_literal_seed"
+    },
+    {
+      "split": "development",
+      "task": 2,
+      "question_id": "Leetcode_35752_I",
+      "candidate_index": 1,
+      "seed": {
+        "args": [
+          "abacbc"
+        ],
+        "kwargs": {}
+      },
+      "mutations": [
+        {
+          "args": [
+            ""
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            "a"
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            "abacb"
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            "abacbcc"
+          ],
+          "kwargs": {}
+        }
+      ],
+      "scores": [
+        [
+          true,
+          false,
+          true
+        ],
+        [
+          true,
+          false,
+          true
+        ],
+        [
+          true,
+          false,
+          true
+        ],
+        [
+          true,
+          false,
+          true
+        ]
+      ],
+      "error": null
+    },
+    {
+      "split": "development",
+      "task": 3,
+      "question_id": "Leetcode_21668_C",
+      "candidate_index": 0,
+      "seed": null,
+      "mutations": [],
+      "scores": [],
+      "error": "no_literal_seed"
+    },
+    {
+      "split": "development",
+      "task": 4,
+      "question_id": "Leetcode_11036_I",
+      "candidate_index": 1,
+      "seed": {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            4,
+            5,
+            6
+          ],
+          7
+        ],
+        "kwargs": {}
+      },
+      "mutations": [
+        {
+          "args": [
+            [
+              1,
+              2
+            ],
+            [
+              4,
+              5,
+              6
+            ],
+            7
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              6
+            ],
+            7
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              3
+            ],
+            [
+              4,
+              5,
+              6
+            ],
+            7
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              3,
+              2,
+              1
+            ],
+            [
+              4,
+              5,
+              6
+            ],
+            7
+          ],
+          "kwargs": {}
+        }
+      ],
+      "scores": [
+        [
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      "error": null
+    },
+    {
+      "split": "development",
+      "task": 18,
+      "question_id": "Apps_2957_C",
+      "candidate_index": 1,
+      "seed": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          6,
+          2
+        ],
+        "kwargs": {}
+      },
+      "mutations": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            6,
+            2
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              2,
+              3,
+              4,
+              5
+            ],
+            6,
+            2
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              5
+            ],
+            6,
+            2
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            6,
+            2
+          ],
+          "kwargs": {}
+        }
+      ],
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      "error": null
+    },
+    {
+      "split": "development",
+      "task": 24,
+      "question_id": "Leetcode_118_I",
+      "candidate_index": 0,
+      "seed": null,
+      "mutations": [],
+      "scores": [],
+      "error": "no_literal_seed"
+    },
+    {
+      "split": "development",
+      "task": 25,
+      "question_id": "Leetcode_18177_C",
+      "candidate_index": 0,
+      "seed": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          5
+        ],
+        "kwargs": {}
+      },
+      "mutations": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              3
+            ],
+            5
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              2,
+              3,
+              4
+            ],
+            5
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4,
+              4
+            ],
+            5
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              4,
+              3,
+              2,
+              1
+            ],
+            5
+          ],
+          "kwargs": {}
+        }
+      ],
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true
+        ]
+      ],
+      "error": null
+    },
+    {
+      "split": "development",
+      "task": 26,
+      "question_id": "Leetcode_6271_I",
+      "candidate_index": 0,
+      "seed": null,
+      "mutations": [],
+      "scores": [],
+      "error": "no_literal_seed"
+    },
+    {
+      "split": "development",
+      "task": 30,
+      "question_id": "Apps_2225_C",
+      "candidate_index": 0,
+      "seed": {
+        "args": [
+          5,
+          10,
+          [
+            2,
+            3,
+            4,
+            5,
+            7
+          ]
+        ],
+        "kwargs": {}
+      },
+      "mutations": [
+        {
+          "args": [
+            4,
+            10,
+            [
+              2,
+              3,
+              4,
+              5,
+              7
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            6,
+            10,
+            [
+              2,
+              3,
+              4,
+              5,
+              7
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            0,
+            10,
+            [
+              2,
+              3,
+              4,
+              5,
+              7
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            1,
+            10,
+            [
+              2,
+              3,
+              4,
+              5,
+              7
+            ]
+          ],
+          "kwargs": {}
+        }
+      ],
+      "scores": [
+        [
+          true,
+          true,
+          true
+        ],
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true
+        ]
+      ],
+      "error": null
+    },
+    {
+      "split": "development",
+      "task": 32,
+      "question_id": "Taco_5693_C",
+      "candidate_index": 0,
+      "seed": {
+        "args": [
+          [
+            3,
+            0,
+            0,
+            2,
+            0,
+            4
+          ]
+        ],
+        "kwargs": {}
+      },
+      "mutations": [
+        {
+          "args": [
+            [
+              3,
+              0,
+              0,
+              2,
+              0
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              0,
+              0,
+              2,
+              0,
+              4
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              3,
+              0,
+              0,
+              2,
+              0,
+              4,
+              4
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              4,
+              0,
+              2,
+              0,
+              0,
+              3
+            ]
+          ],
+          "kwargs": {}
+        }
+      ],
+      "scores": [
+        [
+          true,
+          false,
+          false
+        ],
+        [
+          true,
+          false,
+          false
+        ],
+        [
+          true,
+          false,
+          false
+        ],
+        [
+          true,
+          false,
+          false
+        ]
+      ],
+      "error": null
+    },
+    {
+      "split": "development",
+      "task": 34,
+      "question_id": "Taco_4319_C",
+      "candidate_index": 0,
+      "seed": {
+        "args": [
+          6,
+          [
+            15,
+            3,
+            9,
+            22,
+            7,
+            10
+          ]
+        ],
+        "kwargs": {}
+      },
+      "mutations": [
+        {
+          "args": [
+            5,
+            [
+              15,
+              3,
+              9,
+              22,
+              7,
+              10
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            7,
+            [
+              15,
+              3,
+              9,
+              22,
+              7,
+              10
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            0,
+            [
+              15,
+              3,
+              9,
+              22,
+              7,
+              10
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            1,
+            [
+              15,
+              3,
+              9,
+              22,
+              7,
+              10
+            ]
+          ],
+          "kwargs": {}
+        }
+      ],
+      "scores": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          true,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ],
+      "error": null
+    },
+    {
+      "split": "development",
+      "task": 43,
+      "question_id": "Leetcode_34821_C",
+      "candidate_index": 0,
+      "seed": {
+        "args": [
+          [
+            1,
+            0,
+            0,
+            8,
+            6
+          ]
+        ],
+        "kwargs": {}
+      },
+      "mutations": [
+        {
+          "args": [
+            [
+              1,
+              0,
+              0,
+              8
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              0,
+              0,
+              8,
+              6
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              1,
+              0,
+              0,
+              8,
+              6,
+              6
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              6,
+              8,
+              0,
+              0,
+              1
+            ]
+          ],
+          "kwargs": {}
+        }
+      ],
+      "scores": [
+        [
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          true
+        ]
+      ],
+      "error": null
+    },
+    {
+      "split": "development",
+      "task": 44,
+      "question_id": "Leetcode_26428_I",
+      "candidate_index": 1,
+      "seed": null,
+      "mutations": [],
+      "scores": [],
+      "error": "no_literal_seed"
+    },
+    {
+      "split": "evaluation",
+      "task": 48,
+      "question_id": "Apps_4422_C",
+      "candidate_index": 0,
+      "seed": null,
+      "mutations": [],
+      "scores": [],
+      "error": "no_literal_seed"
+    },
+    {
+      "split": "evaluation",
+      "task": 49,
+      "question_id": "Leetcode_39762_I",
+      "candidate_index": 0,
+      "seed": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          1
+        ],
+        "kwargs": {}
+      },
+      "mutations": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            1
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              2,
+              3,
+              4,
+              5
+            ],
+            1
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              5
+            ],
+            1
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            1
+          ],
+          "kwargs": {}
+        }
+      ],
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          false,
+          true
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      "error": null
+    },
+    {
+      "split": "evaluation",
+      "task": 50,
+      "question_id": "Leetcode_7230_I",
+      "candidate_index": 0,
+      "seed": {
+        "args": [
+          [
+            1
+          ]
+        ],
+        "kwargs": {}
+      },
+      "mutations": [
+        {
+          "args": [
+            []
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              1,
+              1
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              0
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              2
+            ]
+          ],
+          "kwargs": {}
+        }
+      ],
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      "error": null
+    },
+    {
+      "split": "evaluation",
+      "task": 51,
+      "question_id": "Leetcode_14843_I",
+      "candidate_index": 0,
+      "seed": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          2,
+          5
+        ],
+        "kwargs": {}
+      },
+      "mutations": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              3
+            ],
+            2,
+            5
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              2,
+              3,
+              4
+            ],
+            2,
+            5
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4,
+              4
+            ],
+            2,
+            5
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              4,
+              3,
+              2,
+              1
+            ],
+            2,
+            5
+          ],
+          "kwargs": {}
+        }
+      ],
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          true
+        ]
+      ],
+      "error": null
+    },
+    {
+      "split": "evaluation",
+      "task": 52,
+      "question_id": "Leetcode_14696_I",
+      "candidate_index": 0,
+      "seed": null,
+      "mutations": [],
+      "scores": [],
+      "error": "no_literal_seed"
+    },
+    {
+      "split": "evaluation",
+      "task": 54,
+      "question_id": "Leetcode_7422_I",
+      "candidate_index": 0,
+      "seed": null,
+      "mutations": [],
+      "scores": [],
+      "error": "no_literal_seed"
+    },
+    {
+      "split": "evaluation",
+      "task": 55,
+      "question_id": "Leetcode_30809_I",
+      "candidate_index": 0,
+      "seed": {
+        "args": [
+          "a"
+        ],
+        "kwargs": {}
+      },
+      "mutations": [
+        {
+          "args": [
+            ""
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            "aa"
+          ],
+          "kwargs": {}
+        }
+      ],
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          true
+        ]
+      ],
+      "error": null
+    },
+    {
+      "split": "evaluation",
+      "task": 57,
+      "question_id": "Leetcode_33262_C",
+      "candidate_index": 0,
+      "seed": {
+        "args": [
+          [
+            1
+          ]
+        ],
+        "kwargs": {}
+      },
+      "mutations": [
+        {
+          "args": [
+            []
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              1,
+              1
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              0
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              2
+            ]
+          ],
+          "kwargs": {}
+        }
+      ],
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true
+        ]
+      ],
+      "error": null
+    },
+    {
+      "split": "evaluation",
+      "task": 58,
+      "question_id": "Leetcode_6614_I",
+      "candidate_index": 1,
+      "seed": {
+        "args": [
+          "ababa",
+          [
+            "aba",
+            "ab"
+          ]
+        ],
+        "kwargs": {}
+      },
+      "mutations": [
+        {
+          "args": [
+            "",
+            [
+              "aba",
+              "ab"
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            "a",
+            [
+              "aba",
+              "ab"
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            "abab",
+            [
+              "aba",
+              "ab"
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            "ababaa",
+            [
+              "aba",
+              "ab"
+            ]
+          ],
+          "kwargs": {}
+        }
+      ],
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      "error": null
+    },
+    {
+      "split": "evaluation",
+      "task": 59,
+      "question_id": "Apps_10466_C",
+      "candidate_index": 0,
+      "seed": {
+        "args": [
+          "listen",
+          "silent"
+        ],
+        "kwargs": {}
+      },
+      "mutations": [
+        {
+          "args": [
+            "",
+            "silent"
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            "l",
+            "silent"
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            "liste",
+            "silent"
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            "listenn",
+            "silent"
+          ],
+          "kwargs": {}
+        }
+      ],
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      "error": null
+    },
+    {
+      "split": "evaluation",
+      "task": 60,
+      "question_id": "Leetcode_35073_C",
+      "candidate_index": 0,
+      "seed": {
+        "args": [
+          [
+            2,
+            2,
+            2,
+            2
+          ]
+        ],
+        "kwargs": {}
+      },
+      "mutations": [
+        {
+          "args": [
+            [
+              2,
+              2,
+              2
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              2,
+              2,
+              2,
+              2,
+              2
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              2,
+              2
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              3,
+              2,
+              2,
+              2
+            ]
+          ],
+          "kwargs": {}
+        }
+      ],
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      "error": null
+    },
+    {
+      "split": "evaluation",
+      "task": 61,
+      "question_id": "Leetcode_14985_I",
+      "candidate_index": 0,
+      "seed": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          3
+        ],
+        "kwargs": {}
+      },
+      "mutations": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            3
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              2,
+              3,
+              4,
+              5
+            ],
+            3
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              5
+            ],
+            3
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            3
+          ],
+          "kwargs": {}
+        }
+      ],
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      "error": null
+    },
+    {
+      "split": "evaluation",
+      "task": 62,
+      "question_id": "Leetcode_7561_I",
+      "candidate_index": 1,
+      "seed": {
+        "args": [
+          "a"
+        ],
+        "kwargs": {}
+      },
+      "mutations": [
+        {
+          "args": [
+            ""
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            "aa"
+          ],
+          "kwargs": {}
+        }
+      ],
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          true
+        ]
+      ],
+      "error": null
+    },
+    {
+      "split": "evaluation",
+      "task": 63,
+      "question_id": "Apps_15558_C",
+      "candidate_index": 0,
+      "seed": {
+        "args": [
+          [
+            [
+              1,
+              3,
+              5,
+              7
+            ],
+            [
+              2,
+              3,
+              6,
+              8
+            ],
+            [
+              1,
+              5,
+              9
+            ]
+          ],
+          1,
+          8
+        ],
+        "kwargs": {}
+      },
+      "mutations": [
+        {
+          "args": [
+            [
+              [
+                1,
+                3,
+                5,
+                7
+              ],
+              [
+                2,
+                3,
+                6,
+                8
+              ]
+            ],
+            1,
+            8
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              [
+                2,
+                3,
+                6,
+                8
+              ],
+              [
+                1,
+                5,
+                9
+              ]
+            ],
+            1,
+            8
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              [
+                1,
+                3,
+                5,
+                7
+              ],
+              [
+                2,
+                3,
+                6,
+                8
+              ],
+              [
+                1,
+                5,
+                9
+              ],
+              [
+                1,
+                5,
+                9
+              ]
+            ],
+            1,
+            8
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              [
+                1,
+                5,
+                9
+              ],
+              [
+                2,
+                3,
+                6,
+                8
+              ],
+              [
+                1,
+                3,
+                5,
+                7
+              ]
+            ],
+            1,
+            8
+          ],
+          "kwargs": {}
+        }
+      ],
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      "error": null
+    },
+    {
+      "split": "evaluation",
+      "task": 64,
+      "question_id": "Leetcode_34300_I",
+      "candidate_index": 0,
+      "seed": null,
+      "mutations": [],
+      "scores": [],
+      "error": "no_literal_seed"
+    },
+    {
+      "split": "evaluation",
+      "task": 65,
+      "question_id": "Apps_13557_C",
+      "candidate_index": 0,
+      "seed": null,
+      "mutations": [],
+      "scores": [],
+      "error": "no_literal_seed"
+    },
+    {
+      "split": "evaluation",
+      "task": 66,
+      "question_id": "Leetcode_14289_C",
+      "candidate_index": 0,
+      "seed": {
+        "args": [
+          "aabb"
+        ],
+        "kwargs": {}
+      },
+      "mutations": [
+        {
+          "args": [
+            ""
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            "a"
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            "aab"
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            "aabbb"
+          ],
+          "kwargs": {}
+        }
+      ],
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      "error": null
+    },
+    {
+      "split": "evaluation",
+      "task": 68,
+      "question_id": "Leetcode_26399_I",
+      "candidate_index": 0,
+      "seed": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "kwargs": {}
+      },
+      "mutations": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              2,
+              3,
+              4,
+              5
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              5
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              5,
+              4,
+              3,
+              2,
+              1
+            ]
+          ],
+          "kwargs": {}
+        }
+      ],
+      "scores": [
+        [
+          true,
+          false,
+          true
+        ],
+        [
+          true,
+          false,
+          true
+        ],
+        [
+          true,
+          false,
+          true
+        ],
+        [
+          true,
+          false,
+          true
+        ]
+      ],
+      "error": null
+    },
+    {
+      "split": "evaluation",
+      "task": 69,
+      "question_id": "Leetcode_18222_I",
+      "candidate_index": 0,
+      "seed": {
+        "args": [
+          "aab"
+        ],
+        "kwargs": {}
+      },
+      "mutations": [
+        {
+          "args": [
+            ""
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            "a"
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            "aa"
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            "aabb"
+          ],
+          "kwargs": {}
+        }
+      ],
+      "scores": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      "error": null
+    },
+    {
+      "split": "evaluation",
+      "task": 71,
+      "question_id": "Leetcode_35753_I",
+      "candidate_index": 0,
+      "seed": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            3
+          ],
+          6
+        ],
+        "kwargs": {}
+      },
+      "mutations": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            6
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              2,
+              3,
+              4,
+              3
+            ],
+            6
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4,
+              3,
+              3
+            ],
+            6
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              3,
+              4,
+              3,
+              2,
+              1
+            ],
+            6
+          ],
+          "kwargs": {}
+        }
+      ],
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      "error": null
+    },
+    {
+      "split": "evaluation",
+      "task": 72,
+      "question_id": "Leetcode_3497_I",
+      "candidate_index": 1,
+      "seed": {
+        "args": [
+          []
+        ],
+        "kwargs": {}
+      },
+      "mutations": [
+        {
+          "args": [
+            [
+              0
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              1
+            ]
+          ],
+          "kwargs": {}
+        }
+      ],
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      "error": null
+    },
+    {
+      "split": "evaluation",
+      "task": 73,
+      "question_id": "Leetcode_36180_C",
+      "candidate_index": 0,
+      "seed": {
+        "args": [
+          [
+            5,
+            5,
+            5,
+            5
+          ]
+        ],
+        "kwargs": {}
+      },
+      "mutations": [
+        {
+          "args": [
+            [
+              5,
+              5,
+              5
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              5,
+              5,
+              5,
+              5,
+              5
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              4,
+              5,
+              5,
+              5
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              6,
+              5,
+              5,
+              5
+            ]
+          ],
+          "kwargs": {}
+        }
+      ],
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      "error": null
+    },
+    {
+      "split": "evaluation",
+      "task": 74,
+      "question_id": "Leetcode_28955_I",
+      "candidate_index": 0,
+      "seed": {
+        "args": [
+          "bcab"
+        ],
+        "kwargs": {}
+      },
+      "mutations": [
+        {
+          "args": [
+            ""
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            "b"
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            "bca"
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            "bcabb"
+          ],
+          "kwargs": {}
+        }
+      ],
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      "error": null
+    },
+    {
+      "split": "evaluation",
+      "task": 75,
+      "question_id": "Leetcode_25214_C",
+      "candidate_index": 0,
+      "seed": null,
+      "mutations": [],
+      "scores": [],
+      "error": "no_literal_seed"
+    },
+    {
+      "split": "evaluation",
+      "task": 77,
+      "question_id": "Taco_4799_C",
+      "candidate_index": 0,
+      "seed": {
+        "args": [
+          5,
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "kwargs": {}
+      },
+      "mutations": [
+        {
+          "args": [
+            4,
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            6,
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            0,
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            1,
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          ],
+          "kwargs": {}
+        }
+      ],
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          false,
+          true
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      "error": null
+    },
+    {
+      "split": "evaluation",
+      "task": 78,
+      "question_id": "Apps_7388_C",
+      "candidate_index": 0,
+      "seed": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          10
+        ],
+        "kwargs": {}
+      },
+      "mutations": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            10
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ],
+            10
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              10
+            ],
+            10
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              10,
+              9,
+              8,
+              7,
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            10
+          ],
+          "kwargs": {}
+        }
+      ],
+      "scores": [
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          true
+        ]
+      ],
+      "error": null
+    }
+  ]
+}

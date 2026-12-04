@@ -1,0 +1,19 @@
+{
+  "review_status": "Locked before mutation-selector model outputs were available",
+  "basis": "The task descriptions, function signatures, and all reference-runnable candidate differences in mutation_ceiling.json were reviewed. This is a conservative semantic screen, not a proof of validity for every generated input.",
+  "tasks": {
+    "2": {"accepted_options": [], "rejected_options": {"0": "Description mentions an extra k parameter absent from the function signature; ambiguous task", "1": "Description mentions an extra k parameter absent from the function signature; ambiguous task", "2": "Description mentions an extra k parameter absent from the function signature; ambiguous task", "3": "Description mentions an extra k parameter absent from the function signature; ambiguous task"}},
+    "4": {"accepted_options": [], "rejected_options": {"0": "Sorted input arrays must have equal length", "1": "Sorted input arrays must have equal length", "2": "Sorted input arrays must have equal length"}},
+    "25": {"accepted_options": [2, 3], "rejected_options": {}},
+    "30": {"accepted_options": [], "rejected_options": {"0": "n must match the number of box weights", "2": "n must match the number of box weights", "3": "n must match the number of box weights"}},
+    "43": {"accepted_options": [0, 3], "rejected_options": {}},
+    "49": {"accepted_options": [], "rejected_options": {"1": "Description requires values from 1 to n; mutant omits 1, and duplicate-permutation wording is ambiguous"}},
+    "51": {"accepted_options": [3], "rejected_options": {}},
+    "55": {"accepted_options": [1], "rejected_options": {}},
+    "57": {"accepted_options": [2, 3], "rejected_options": {}},
+    "62": {"accepted_options": [1], "rejected_options": {}},
+    "68": {"accepted_options": [0, 1, 2, 3], "rejected_options": {}},
+    "77": {"accepted_options": [], "rejected_options": {"1": "n must match the array length"}},
+    "78": {"accepted_options": [], "rejected_options": {"3": "Array must be sorted and contain unique integers"}}
+  }
+}

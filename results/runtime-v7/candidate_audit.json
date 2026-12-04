@@ -1,0 +1,1507 @@
+{
+  "tasks": 80,
+  "coder_samples_per_task": 2,
+  "offset": 16,
+  "original_candidate_indices": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "hard_candidate_indices": [
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    null,
+    null,
+    0,
+    null,
+    0,
+    null,
+    0,
+    1,
+    0,
+    1,
+    0,
+    null,
+    0,
+    null,
+    null,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    null,
+    0,
+    null,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    null,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    null,
+    0,
+    0,
+    null,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    null,
+    0,
+    0,
+    null,
+    1,
+    1,
+    0,
+    0,
+    0,
+    null,
+    0,
+    0,
+    null
+  ],
+  "original_failure_tasks": [],
+  "hard_failure_tasks": [
+    0,
+    2,
+    3,
+    4,
+    18,
+    24,
+    25,
+    26,
+    30,
+    32,
+    34,
+    43,
+    44,
+    48,
+    49,
+    50,
+    51,
+    55,
+    57,
+    62,
+    63,
+    64,
+    65,
+    66,
+    68,
+    71,
+    75,
+    77
+  ],
+  "records": [
+    {
+      "task": 0,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 6,
+      "gt_passing_test_modules": 6,
+      "candidate_failures": 1,
+      "sandbox_error": null
+    },
+    {
+      "task": 0,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 6,
+      "gt_passing_test_modules": 6,
+      "candidate_failures": 6,
+      "sandbox_error": null
+    },
+    {
+      "task": 1,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 6,
+      "gt_passing_test_modules": 6,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 1,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 6,
+      "gt_passing_test_modules": 6,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 2,
+      "candidate_index": 0,
+      "parseable": false,
+      "provided_test_modules": 5
+    },
+    {
+      "task": 2,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 5,
+      "sandbox_error": null
+    },
+    {
+      "task": 3,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 2,
+      "sandbox_error": null
+    },
+    {
+      "task": 3,
+      "candidate_index": 1,
+      "parseable": false,
+      "provided_test_modules": 5
+    },
+    {
+      "task": 4,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 2,
+      "sandbox_error": null
+    },
+    {
+      "task": 4,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 4,
+      "sandbox_error": null
+    },
+    {
+      "task": 5,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 8,
+      "gt_passing_test_modules": 8,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 5,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 8,
+      "gt_passing_test_modules": 8,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 6,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 6,
+      "gt_passing_test_modules": 6,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 6,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 6,
+      "gt_passing_test_modules": 6,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 7,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 9,
+      "gt_passing_test_modules": 9,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 7,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 9,
+      "gt_passing_test_modules": 9,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 8,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 8,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 9,
+      "candidate_index": 0,
+      "parseable": false,
+      "provided_test_modules": 7
+    },
+    {
+      "task": 9,
+      "candidate_index": 1,
+      "parseable": false,
+      "provided_test_modules": 7
+    },
+    {
+      "task": 10,
+      "candidate_index": 0,
+      "parseable": false,
+      "provided_test_modules": 5
+    },
+    {
+      "task": 10,
+      "candidate_index": 1,
+      "parseable": false,
+      "provided_test_modules": 5
+    },
+    {
+      "task": 11,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 7,
+      "gt_passing_test_modules": 7,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 11,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 7,
+      "gt_passing_test_modules": 7,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 12,
+      "candidate_index": 0,
+      "parseable": false,
+      "provided_test_modules": 5
+    },
+    {
+      "task": 12,
+      "candidate_index": 1,
+      "parseable": false,
+      "provided_test_modules": 5
+    },
+    {
+      "task": 13,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 13,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 14,
+      "candidate_index": 0,
+      "parseable": false,
+      "provided_test_modules": 6
+    },
+    {
+      "task": 14,
+      "candidate_index": 1,
+      "parseable": false,
+      "provided_test_modules": 6
+    },
+    {
+      "task": 15,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 15,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 16,
+      "candidate_index": 0,
+      "parseable": false,
+      "provided_test_modules": 7
+    },
+    {
+      "task": 16,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 7,
+      "gt_passing_test_modules": 7,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 17,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 17,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 18,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 8,
+      "gt_passing_test_modules": 8,
+      "candidate_failures": 1,
+      "sandbox_error": null
+    },
+    {
+      "task": 18,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 8,
+      "gt_passing_test_modules": 8,
+      "candidate_failures": 2,
+      "sandbox_error": null
+    },
+    {
+      "task": 19,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 7,
+      "gt_passing_test_modules": 7,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 19,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 7,
+      "gt_passing_test_modules": 7,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 20,
+      "candidate_index": 0,
+      "parseable": false,
+      "provided_test_modules": 7
+    },
+    {
+      "task": 20,
+      "candidate_index": 1,
+      "parseable": false,
+      "provided_test_modules": 7
+    },
+    {
+      "task": 21,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 6,
+      "gt_passing_test_modules": 6,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 21,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 6,
+      "gt_passing_test_modules": 6,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 22,
+      "candidate_index": 0,
+      "parseable": false,
+      "provided_test_modules": 4
+    },
+    {
+      "task": 22,
+      "candidate_index": 1,
+      "parseable": false,
+      "provided_test_modules": 4
+    },
+    {
+      "task": 23,
+      "candidate_index": 0,
+      "parseable": false,
+      "provided_test_modules": 3
+    },
+    {
+      "task": 23,
+      "candidate_index": 1,
+      "parseable": false,
+      "provided_test_modules": 3
+    },
+    {
+      "task": 24,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 6,
+      "gt_passing_test_modules": 6,
+      "candidate_failures": 2,
+      "sandbox_error": null
+    },
+    {
+      "task": 24,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 6,
+      "gt_passing_test_modules": 6,
+      "candidate_failures": 2,
+      "sandbox_error": null
+    },
+    {
+      "task": 25,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 6,
+      "gt_passing_test_modules": 6,
+      "candidate_failures": 1,
+      "sandbox_error": null
+    },
+    {
+      "task": 25,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 6,
+      "gt_passing_test_modules": 6,
+      "candidate_failures": 1,
+      "sandbox_error": null
+    },
+    {
+      "task": 26,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 7,
+      "gt_passing_test_modules": 7,
+      "candidate_failures": 1,
+      "sandbox_error": null
+    },
+    {
+      "task": 26,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 7,
+      "gt_passing_test_modules": 7,
+      "candidate_failures": 1,
+      "sandbox_error": null
+    },
+    {
+      "task": 27,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 7,
+      "gt_passing_test_modules": 7,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 27,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 7,
+      "gt_passing_test_modules": 7,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 28,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 2,
+      "gt_passing_test_modules": 2,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 28,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 2,
+      "gt_passing_test_modules": 2,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 29,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 29,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 30,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 1,
+      "sandbox_error": null
+    },
+    {
+      "task": 30,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 1,
+      "sandbox_error": null
+    },
+    {
+      "task": 31,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 31,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 32,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 10,
+      "gt_passing_test_modules": 10,
+      "candidate_failures": 10,
+      "sandbox_error": null
+    },
+    {
+      "task": 32,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 10,
+      "gt_passing_test_modules": 10,
+      "candidate_failures": 10,
+      "sandbox_error": null
+    },
+    {
+      "task": 33,
+      "candidate_index": 0,
+      "parseable": false,
+      "provided_test_modules": 4
+    },
+    {
+      "task": 33,
+      "candidate_index": 1,
+      "parseable": false,
+      "provided_test_modules": 4
+    },
+    {
+      "task": 34,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 3,
+      "gt_passing_test_modules": 3,
+      "candidate_failures": 3,
+      "sandbox_error": null
+    },
+    {
+      "task": 34,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 3,
+      "gt_passing_test_modules": 3,
+      "candidate_failures": 3,
+      "sandbox_error": null
+    },
+    {
+      "task": 35,
+      "candidate_index": 0,
+      "parseable": false,
+      "provided_test_modules": 7
+    },
+    {
+      "task": 35,
+      "candidate_index": 1,
+      "parseable": false,
+      "provided_test_modules": 7
+    },
+    {
+      "task": 36,
+      "candidate_index": 0,
+      "parseable": false,
+      "provided_test_modules": 5
+    },
+    {
+      "task": 36,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 37,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 3,
+      "gt_passing_test_modules": 3,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 37,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 3,
+      "gt_passing_test_modules": 3,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 38,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 7,
+      "gt_passing_test_modules": 7,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 38,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 7,
+      "gt_passing_test_modules": 7,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 39,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 6,
+      "gt_passing_test_modules": 6,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 39,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 6,
+      "gt_passing_test_modules": 6,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 40,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 40,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 41,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 7,
+      "gt_passing_test_modules": 7,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 41,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 7,
+      "gt_passing_test_modules": 7,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 42,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 8,
+      "gt_passing_test_modules": 8,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 42,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 8,
+      "gt_passing_test_modules": 8,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 43,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 8,
+      "gt_passing_test_modules": 8,
+      "candidate_failures": 1,
+      "sandbox_error": null
+    },
+    {
+      "task": 43,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 8,
+      "gt_passing_test_modules": 8,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 44,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 3,
+      "sandbox_error": null
+    },
+    {
+      "task": 44,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 4,
+      "sandbox_error": null
+    },
+    {
+      "task": 45,
+      "candidate_index": 0,
+      "parseable": false,
+      "provided_test_modules": 5
+    },
+    {
+      "task": 45,
+      "candidate_index": 1,
+      "parseable": false,
+      "provided_test_modules": 5
+    },
+    {
+      "task": 46,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 46,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 47,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 47,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 48,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 1,
+      "sandbox_error": null
+    },
+    {
+      "task": 48,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 1,
+      "sandbox_error": null
+    },
+    {
+      "task": 49,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 1,
+      "sandbox_error": null
+    },
+    {
+      "task": 49,
+      "candidate_index": 1,
+      "parseable": false,
+      "provided_test_modules": 5
+    },
+    {
+      "task": 50,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 6,
+      "gt_passing_test_modules": 6,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 50,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 6,
+      "gt_passing_test_modules": 6,
+      "candidate_failures": 5,
+      "sandbox_error": null
+    },
+    {
+      "task": 51,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 6,
+      "gt_passing_test_modules": 6,
+      "candidate_failures": 1,
+      "sandbox_error": null
+    },
+    {
+      "task": 51,
+      "candidate_index": 1,
+      "parseable": false,
+      "provided_test_modules": 6
+    },
+    {
+      "task": 52,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 52,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 53,
+      "candidate_index": 0,
+      "parseable": false,
+      "provided_test_modules": 5
+    },
+    {
+      "task": 53,
+      "candidate_index": 1,
+      "parseable": false,
+      "provided_test_modules": 5
+    },
+    {
+      "task": 54,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 6,
+      "gt_passing_test_modules": 6,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 54,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 6,
+      "gt_passing_test_modules": 6,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 55,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 7,
+      "gt_passing_test_modules": 7,
+      "candidate_failures": 4,
+      "sandbox_error": null
+    },
+    {
+      "task": 55,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 7,
+      "gt_passing_test_modules": 7,
+      "candidate_failures": 4,
+      "sandbox_error": null
+    },
+    {
+      "task": 56,
+      "candidate_index": 0,
+      "parseable": false,
+      "provided_test_modules": 5
+    },
+    {
+      "task": 56,
+      "candidate_index": 1,
+      "parseable": false,
+      "provided_test_modules": 5
+    },
+    {
+      "task": 57,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 9,
+      "gt_passing_test_modules": 9,
+      "candidate_failures": 5,
+      "sandbox_error": null
+    },
+    {
+      "task": 57,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 9,
+      "gt_passing_test_modules": 9,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 58,
+      "candidate_index": 0,
+      "parseable": false,
+      "provided_test_modules": 7
+    },
+    {
+      "task": 58,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 7,
+      "gt_passing_test_modules": 7,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 59,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 4,
+      "gt_passing_test_modules": 4,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 59,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 4,
+      "gt_passing_test_modules": 4,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 60,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 8,
+      "gt_passing_test_modules": 8,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 60,
+      "candidate_index": 1,
+      "parseable": false,
+      "provided_test_modules": 8
+    },
+    {
+      "task": 61,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 9,
+      "gt_passing_test_modules": 9,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 61,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 9,
+      "gt_passing_test_modules": 9,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 62,
+      "candidate_index": 0,
+      "parseable": false,
+      "provided_test_modules": 5
+    },
+    {
+      "task": 62,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 5,
+      "sandbox_error": null
+    },
+    {
+      "task": 63,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 2,
+      "gt_passing_test_modules": 2,
+      "candidate_failures": 1,
+      "sandbox_error": null
+    },
+    {
+      "task": 63,
+      "candidate_index": 1,
+      "parseable": false,
+      "provided_test_modules": 2
+    },
+    {
+      "task": 64,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 5,
+      "sandbox_error": null
+    },
+    {
+      "task": 64,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 5,
+      "sandbox_error": null
+    },
+    {
+      "task": 65,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 7,
+      "gt_passing_test_modules": 7,
+      "candidate_failures": 2,
+      "sandbox_error": null
+    },
+    {
+      "task": 65,
+      "candidate_index": 1,
+      "parseable": false,
+      "provided_test_modules": 7
+    },
+    {
+      "task": 66,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 6,
+      "gt_passing_test_modules": 6,
+      "candidate_failures": 2,
+      "sandbox_error": null
+    },
+    {
+      "task": 66,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 6,
+      "gt_passing_test_modules": 6,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 67,
+      "candidate_index": 0,
+      "parseable": false,
+      "provided_test_modules": 5
+    },
+    {
+      "task": 67,
+      "candidate_index": 1,
+      "parseable": false,
+      "provided_test_modules": 5
+    },
+    {
+      "task": 68,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 7,
+      "gt_passing_test_modules": 7,
+      "candidate_failures": 7,
+      "sandbox_error": null
+    },
+    {
+      "task": 68,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 7,
+      "gt_passing_test_modules": 7,
+      "candidate_failures": 6,
+      "sandbox_error": null
+    },
+    {
+      "task": 69,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 69,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 70,
+      "candidate_index": 0,
+      "parseable": false,
+      "provided_test_modules": 5
+    },
+    {
+      "task": 70,
+      "candidate_index": 1,
+      "parseable": false,
+      "provided_test_modules": 5
+    },
+    {
+      "task": 71,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 7,
+      "gt_passing_test_modules": 7,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 71,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 7,
+      "gt_passing_test_modules": 7,
+      "candidate_failures": 2,
+      "sandbox_error": null
+    },
+    {
+      "task": 72,
+      "candidate_index": 0,
+      "parseable": false,
+      "provided_test_modules": 8
+    },
+    {
+      "task": 72,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 8,
+      "gt_passing_test_modules": 8,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 73,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 6,
+      "gt_passing_test_modules": 6,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 73,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 6,
+      "gt_passing_test_modules": 6,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 74,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 4,
+      "gt_passing_test_modules": 4,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 74,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 4,
+      "gt_passing_test_modules": 4,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 75,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 5,
+      "sandbox_error": null
+    },
+    {
+      "task": 75,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures": 4,
+      "sandbox_error": null
+    },
+    {
+      "task": 76,
+      "candidate_index": 0,
+      "parseable": false,
+      "provided_test_modules": 6
+    },
+    {
+      "task": 76,
+      "candidate_index": 1,
+      "parseable": false,
+      "provided_test_modules": 6
+    },
+    {
+      "task": 77,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 6,
+      "gt_passing_test_modules": 6,
+      "candidate_failures": 3,
+      "sandbox_error": null
+    },
+    {
+      "task": 77,
+      "candidate_index": 1,
+      "parseable": false,
+      "provided_test_modules": 6
+    },
+    {
+      "task": 78,
+      "candidate_index": 0,
+      "parseable": true,
+      "provided_test_modules": 6,
+      "gt_passing_test_modules": 6,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 78,
+      "candidate_index": 1,
+      "parseable": true,
+      "provided_test_modules": 6,
+      "gt_passing_test_modules": 6,
+      "candidate_failures": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 79,
+      "candidate_index": 0,
+      "parseable": false,
+      "provided_test_modules": 6
+    },
+    {
+      "task": 79,
+      "candidate_index": 1,
+      "parseable": false,
+      "provided_test_modules": 6
+    }
+  ]
+}
