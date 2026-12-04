@@ -1,6 +1,6 @@
 import unittest
 
-from scripts.runtime_input_validity import TASK_KINDS, validate
+from scripts.runtime_input_validity import TASK_KINDS, repair_missing_arguments, validate
 
 
 def row(qid, declaration):
@@ -22,6 +22,14 @@ class InputValidityTest(unittest.TestCase):
         self.assertFalse(validate(task, {"args": [[[1, 2], [3]]], "kwargs": {"target": 0}})[0])
         self.assertFalse(validate(task, {"args": [[]], "kwargs": {}})[0])
         self.assertTrue(validate(task, {"args": [[[1, 2], [3, 4]], 0], "kwargs": {}})[0])
+
+    def test_repair_only_missing_argument_from_seen_call(self):
+        task = row("Leetcode_6616_C", "def two_sum(nums, target):")
+        seed = {"args": [[2, 7], 9], "kwargs": {}}
+        self.assertEqual(repair_missing_arguments(task, {"args": [[]], "kwargs": {}}, [seed]),
+                         {"args": [[], 9], "kwargs": {}})
+        self.assertIsNone(repair_missing_arguments(task, {"args": [[1], 2], "kwargs": {}}, [seed]))
+        self.assertIsNone(repair_missing_arguments(task, {"args": [[]], "kwargs": {}}, []))
 
 
 if __name__ == "__main__":

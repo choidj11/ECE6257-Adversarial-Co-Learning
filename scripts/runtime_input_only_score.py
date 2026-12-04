@@ -10,7 +10,7 @@ from sandbox_fusion import RunCodeRequest, run_code
 
 from lfm_grpo_gt import A1
 from runtime_input_only import calls_from_text, input_key
-from runtime_input_validity import validate
+from runtime_input_validity import repair_missing_arguments, validate
 
 
 def score_inputs(job):
@@ -67,6 +67,7 @@ def main():
     ap.add_argument("--train-file", type=Path, required=True)
     ap.add_argument("--response-dir", type=Path, required=True)
     ap.add_argument("--output", type=Path, required=True)
+    ap.add_argument("--repair-missing", action="store_true")
     args = ap.parse_args()
     summary = json.loads((args.bank_dir / "summary.json").read_text())
     bank = json.loads((args.bank_dir / "coder_bank.json").read_text())
@@ -85,6 +86,17 @@ def main():
             task = draft_index // summary["tester_n"]
             function = rows[task]["extra_info"]["function_name"]
             parsed = calls_from_text(text, function, limit=2)
+            repaired_count = 0
+            if args.repair_missing:
+                updated = []
+                for proposed in parsed:
+                    if validate(rows[task], proposed)[1] == "wrong_arguments":
+                        repaired = repair_missing_arguments(rows[task], proposed, seen[draft_index])
+                        if repaired is not None:
+                            proposed = repaired
+                            repaired_count += 1
+                    updated.append(proposed)
+                parsed = list({input_key(item): item for item in updated}.values())
             old = {input_key(item) for item in seen[draft_index]}
             novel = [item for item in parsed if input_key(item) not in old]
             accepted, rejected = [], []
@@ -92,19 +104,22 @@ def main():
                 ok, reason = validate(rows[task], item)
                 (accepted if ok else rejected).append(item if ok else reason)
             jobs.append((rows[task]["GT_code"], candidates[task], function, accepted))
-            meta.append((arm, task, draft_index, len(parsed), len(novel), rejected, accepted))
+            meta.append((arm, task, draft_index, len(parsed), repaired_count,
+                         len(novel), rejected, accepted))
     with ThreadPoolExecutor(max_workers=8) as executor:
         outcomes = list(executor.map(score_inputs, jobs))
     metrics = {arm: {"parsed_literal_inputs": 0, "novel_literal_inputs": 0,
+                     "arity_repairs": 0,
                      "contract_valid_inputs": 0, "contract_rejections": {},
                      "gt_runnable_inputs": 0, "discriminating_inputs": 0,
                      "unique_discriminating_inputs": 0, "discriminated_tasks": [],
                      "candidate_unavailable_tasks": [], "sandbox_failures": [],
                      "discriminating_cases": []} for arm in ("control", "runtime")}
     unique = {arm: set() for arm in metrics}
-    for (arm, task, draft_index, parsed_count, novel_count, rejected, accepted), (result, error) in zip(meta, outcomes):
+    for (arm, task, draft_index, parsed_count, repaired_count, novel_count, rejected, accepted), (result, error) in zip(meta, outcomes):
         item = metrics[arm]
         item["parsed_literal_inputs"] += parsed_count
+        item["arity_repairs"] += repaired_count
         item["novel_literal_inputs"] += novel_count
         item["contract_valid_inputs"] += len(accepted)
         for reason in rejected:

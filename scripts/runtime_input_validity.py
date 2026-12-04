@@ -54,20 +54,51 @@ def matches(value, kind):
     raise ValueError(f"unknown input kind: {kind}")
 
 
+def signature_for(row):
+    declaration = row["extra_info"]["function_declaration"]
+    function = ast.parse(declaration + "\n    pass").body[0]
+    if (function.args.posonlyargs or function.args.vararg or function.args.kwonlyargs or
+            function.args.kwarg or function.args.defaults or function.args.kw_defaults):
+        raise ValueError("unsupported signature")
+    return inspect.Signature([
+        inspect.Parameter(arg.arg, inspect.Parameter.POSITIONAL_OR_KEYWORD)
+        for arg in function.args.args])
+
+
+def repair_missing_arguments(row, item, seen):
+    """Fill only absent arguments from an already-seen valid call, never from GT answers."""
+    try:
+        signature = signature_for(row)
+        partial = signature.bind_partial(*item["args"], **item["kwargs"])
+    except (SyntaxError, TypeError, ValueError):
+        return None
+    if len(partial.arguments) == len(signature.parameters):
+        return None
+    for seed in seen:
+        if not validate(row, seed)[0]:
+            continue
+        try:
+            source = signature.bind(*seed["args"], **seed["kwargs"])
+        except (TypeError, ValueError):
+            continue
+        values = [partial.arguments.get(name, source.arguments[name])
+                  for name in signature.parameters]
+        repaired = {"args": values, "kwargs": {}}
+        if validate(row, repaired)[0]:
+            return repaired
+    return None
+
+
 def validate(row, item):
     qid = row["extra_info"]["question_id"]
     kinds = TASK_KINDS.get(qid)
     if kinds is None:
         return False, "unreviewed_task"
-    declaration = row["extra_info"]["function_declaration"]
     try:
-        function = ast.parse(declaration + "\n    pass").body[0]
-        names = [arg.arg for arg in function.args.args]
-        if len(names) != len(kinds) or function.args.vararg or function.args.kwarg:
+        signature = signature_for(row)
+        names = list(signature.parameters)
+        if len(names) != len(kinds):
             return False, "unsupported_signature"
-        signature = inspect.Signature([
-            inspect.Parameter(name, inspect.Parameter.POSITIONAL_OR_KEYWORD)
-            for name in names])
         bound = signature.bind(*item["args"], **item["kwargs"])
     except (SyntaxError, TypeError, ValueError):
         return False, "wrong_arguments"
