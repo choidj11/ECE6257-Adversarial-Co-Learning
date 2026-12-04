@@ -1,0 +1,151 @@
+{
+  "tasks": 16,
+  "available_candidates": 14,
+  "candidate_failure_tasks": [
+    0,
+    4,
+    8,
+    9
+  ],
+  "gt_passing_test_modules": 87,
+  "candidate_failures_on_gt_passing_modules": 11,
+  "sandbox_failures": [],
+  "per_task": [
+    {
+      "task": 0,
+      "question_id": "Leetcode_13240_I",
+      "candidate_available": true,
+      "provided_test_modules": 7,
+      "gt_passing_test_modules": 7,
+      "candidate_failures_on_gt_passing_modules": 3,
+      "sandbox_error": null
+    },
+    {
+      "task": 1,
+      "question_id": "Leetcode_6616_C",
+      "candidate_available": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures_on_gt_passing_modules": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 2,
+      "question_id": "Leetcode_10621_C",
+      "candidate_available": false
+    },
+    {
+      "task": 3,
+      "question_id": "Leetcode_12187_I",
+      "candidate_available": true,
+      "provided_test_modules": 8,
+      "gt_passing_test_modules": 8,
+      "candidate_failures_on_gt_passing_modules": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 4,
+      "question_id": "Leetcode_3169_I",
+      "candidate_available": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures_on_gt_passing_modules": 1,
+      "sandbox_error": null
+    },
+    {
+      "task": 5,
+      "question_id": "Leetcode_29942_C",
+      "candidate_available": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures_on_gt_passing_modules": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 6,
+      "question_id": "Leetcode_3969_I",
+      "candidate_available": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures_on_gt_passing_modules": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 7,
+      "question_id": "Apps_467_C",
+      "candidate_available": true,
+      "provided_test_modules": 6,
+      "gt_passing_test_modules": 6,
+      "candidate_failures_on_gt_passing_modules": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 8,
+      "question_id": "Leetcode_34042_C",
+      "candidate_available": true,
+      "provided_test_modules": 9,
+      "gt_passing_test_modules": 9,
+      "candidate_failures_on_gt_passing_modules": 2,
+      "sandbox_error": null
+    },
+    {
+      "task": 9,
+      "question_id": "Leetcode_38149_I",
+      "candidate_available": true,
+      "provided_test_modules": 6,
+      "gt_passing_test_modules": 6,
+      "candidate_failures_on_gt_passing_modules": 5,
+      "sandbox_error": null
+    },
+    {
+      "task": 10,
+      "question_id": "Leetcode_34915_I",
+      "candidate_available": false
+    },
+    {
+      "task": 11,
+      "question_id": "Apps_9707_C",
+      "candidate_available": true,
+      "provided_test_modules": 5,
+      "gt_passing_test_modules": 5,
+      "candidate_failures_on_gt_passing_modules": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 12,
+      "question_id": "Leetcode_17873_I",
+      "candidate_available": true,
+      "provided_test_modules": 6,
+      "gt_passing_test_modules": 6,
+      "candidate_failures_on_gt_passing_modules": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 13,
+      "question_id": "Leetcode_25430_I",
+      "candidate_available": true,
+      "provided_test_modules": 7,
+      "gt_passing_test_modules": 7,
+      "candidate_failures_on_gt_passing_modules": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 14,
+      "question_id": "Leetcode_30951_C",
+      "candidate_available": true,
+      "provided_test_modules": 6,
+      "gt_passing_test_modules": 6,
+      "candidate_failures_on_gt_passing_modules": 0,
+      "sandbox_error": null
+    },
+    {
+      "task": 15,
+      "question_id": "Leetcode_3441_C",
+      "candidate_available": true,
+      "provided_test_modules": 7,
+      "gt_passing_test_modules": 7,
+      "candidate_failures_on_gt_passing_modules": 0,
+      "sandbox_error": null
+    }
+  ]
+}
