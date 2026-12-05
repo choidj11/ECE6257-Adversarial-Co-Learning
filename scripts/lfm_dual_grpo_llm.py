@@ -490,6 +490,21 @@ def save_checkpoint(ckpt_dir, step, policies, mistake_book, keep):
         shutil.rmtree(p)
 
 
+def slurm_job_end():
+    """Epoch seconds at which Slurm kills this job (None outside Slurm or if squeue fails)."""
+    import subprocess
+    from datetime import datetime
+    jid = os.environ.get("SLURM_JOB_ID")
+    if not jid:
+        return None
+    try:
+        end = subprocess.run(["squeue", "-h", "-j", jid, "-o", "%e"], capture_output=True, text=True,
+                             timeout=30).stdout.strip()
+        return datetime.strptime(end, "%Y-%m-%dT%H:%M:%S").timestamp()
+    except Exception:
+        return None
+
+
 def save_best(ckpt_dir, step, policies, metric, value):
     """Weights only (no optimizer): for evaluation/inference. Replaces the previous best."""
     d, tmp = ckpt_dir / "best", ckpt_dir / "best.tmp"
@@ -577,6 +592,9 @@ def main():
     ap.add_argument("--keep-best", default=None,
                     help="eval metric (e.g. greedy_pass_at_1): keep weights of the best eval in ckpt/best")
     ap.add_argument("--eval-every", type=int, default=100, help="0 disables held-out eval")
+    ap.add_argument("--deadline-margin", type=float, default=10.0,
+                    help="minutes: under Slurm, save a resumable checkpoint and exit once the job's time left "
+                         "drops below this plus two recent step times (plus an eval when one is due); 0 disables")
     ap.add_argument("--stop-after-step", type=int, default=None)
     ap.add_argument("--lr", type=float, default=1e-6)
     ap.add_argument("--beta", type=float, default=0.001)
@@ -617,7 +635,8 @@ def main():
     out, ckpt_dir = args.output, args.output / "ckpt"
     ckpt_dir.mkdir(parents=True, exist_ok=True)
     protocol = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(args).items()
-                if k not in ("output", "stop_after_step", "save_at", "keep", "save_every", "keep_best", "eval_every", "eval_set", "micro_batch")}
+                if k not in ("output", "stop_after_step", "save_at", "keep", "save_every", "keep_best", "eval_every", "eval_set", "micro_batch",
+                         "deadline_margin")}
     protocol.update(model=str(MODEL), question_ids=[r["extra_info"]["question_id"] for r in rows],
                     feedback_turn=(None if not args.feedback else
                                    "CONTROL (blind): codes failing valid tester tests: question + code + generic "
@@ -706,6 +725,9 @@ def main():
         run_eval(0)
 
     n, pps = args.rollout_n, args.problems_per_step
+    job_end = slurm_job_end() if args.deadline_margin > 0 else None
+    log(event="deadline", job_end=job_end, margin_minutes=args.deadline_margin)
+    recent, eval_seconds = [], 300.0
     for step in range(start + 1, args.max_steps + 1):
         t0 = time.time()
         lo = ((step - 1) * pps) % len(rows)
@@ -755,11 +777,21 @@ def main():
                 indent=1))
         stop = args.stop_after_step is not None and step >= args.stop_after_step
         if args.eval_every and (step % args.eval_every == 0 or step == args.max_steps):
+            te = time.time()
             run_eval(step)
-        if step in save_at:
+            eval_seconds = time.time() - te
+        recent = (recent + [t_end - t0])[-20:]
+        need = 60 * args.deadline_margin + 2 * max(recent)
+        if args.eval_every and (step + 1) % args.eval_every == 0:
+            need += eval_seconds
+        out_of_time = (job_end is not None and step < args.max_steps and job_end - time.time() < need)
+        if step in save_at or out_of_time:
             ts0 = time.time()
             save_checkpoint(ckpt_dir, step, policies, mistake_book, args.keep)
-            log(event="checkpoint", step=step, seconds=time.time() - ts0)
+            log(event="checkpoint", step=step, seconds=time.time() - ts0, deadline=out_of_time)
+        if out_of_time:
+            log(event="deadline_stop", step=step, seconds_left=job_end - time.time())
+            break
         if stop:
             break
     log(event="job_end", seconds=time.time() - t_job,
