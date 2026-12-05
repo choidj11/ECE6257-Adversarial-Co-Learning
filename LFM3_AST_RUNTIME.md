@@ -2,6 +2,8 @@
 
 This experiment tests whether combining two signals helps the tester write more useful assertions during LFM3 co-training. AST labels identify a missed branch direction. Runtime observations show what the selected candidate did on the same probes. The primary comparison is with the existing AST-only arm. Candidate-only and raw arcs are additional matched references. [Coverage results](LFM3_DUAL_COVERAGE.md)
 
+Training and both validations are complete. [Final results and per-task records](LFM3_AST_RUNTIME_RESULTS.md)
+
 ## Tester prompt
 
 The trainer selects the first parseable candidate defining the requested function from the eight coder rollouts. It runs the first two available KodCode reference tests for that problem against the candidate in Sandbox Fusion. The combined arm uses [Jack’s runtime profiler](scripts/profile_runtime_probe.py), taken from [commit 7e59f77](https://github.com/choidj11/ECE6257-Adversarial-Co-Learning/commit/7e59f77fce01c855a4056ccbe0f8bc3f2876b1dd). It collects both arcs and runtime observations from those executions.
