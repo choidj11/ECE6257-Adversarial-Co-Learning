@@ -29,6 +29,8 @@ filename = str(Path('candidate.py').resolve())
 Path(filename).write_text(SOURCE)
 snapshots = []
 changes = {}
+comparisons = []
+comparison_seen = set()
 last_returns = {}
 initial_args = {}
 executed_arcs = set()
@@ -41,6 +43,7 @@ try:
 except SyntaxError:
     tree = ast.parse('')
 conditions = {}
+comparison_exprs = {}
 subscripts = {}
 for node in ast.walk(tree):
     if isinstance(node, (ast.If, ast.While, ast.IfExp, ast.For)):
@@ -50,6 +53,9 @@ for node in ast.walk(tree):
             names = [n.id for n in ast.walk(node.target) if isinstance(n, ast.Name)] + names
         conditions[node.lineno] = ((ast.get_source_segment(SOURCE, test) or '')[:120],
                                    names)
+        comparison_exprs.setdefault(node.lineno, []).extend(
+            (part.left, right) for part in ast.walk(test)
+            if isinstance(part, ast.Compare) for right in part.comparators)
     if isinstance(node, ast.Subscript):
         subscripts.setdefault(node.lineno, []).append(node)
 
@@ -119,6 +125,48 @@ def track_changes(frame, line):
             changes[key]['changes'] += 1
 
 
+def safe_numeric(node, frame):
+    """Read only simple values; never execute candidate expressions."""
+    if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+        return node.value
+    if isinstance(node, ast.Name):
+        value = frame.f_locals.get(node.id)
+        return value if type(value) in (int, float) else None
+    if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and
+            node.func.id == 'len' and len(node.args) == 1 and
+            isinstance(node.args[0], ast.Name)):
+        value = frame.f_locals.get(node.args[0].id)
+        return len(value) if type(value) in (list, tuple, str, dict) else None
+    if isinstance(node, ast.Subscript) and isinstance(node.value, ast.Name):
+        seq = frame.f_locals.get(node.value.id)
+        index = safe_numeric(node.slice, frame)
+        if type(seq) in (list, tuple) and type(index) is int and -len(seq) <= index < len(seq):
+            value = seq[index]
+            return value if type(value) in (int, float) else None
+    if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Add, ast.Sub)):
+        left, right = safe_numeric(node.left, frame), safe_numeric(node.right, frame)
+        if left is not None and right is not None:
+            return left + right if isinstance(node.op, ast.Add) else left - right
+    return None
+
+
+def track_comparisons(frame, line):
+    for left, right in comparison_exprs.get(line, []):
+        a, b = safe_numeric(left, frame), safe_numeric(right, frame)
+        if a is None or b is None or not math.isfinite(a) or not math.isfinite(b):
+            continue
+        if abs(a) > 10000 or abs(b) > 10000:
+            continue
+        key = (probe_index, line, ast.dump(left), ast.dump(right), a, b)
+        if key in comparison_seen or len(comparisons) >= 64:
+            continue
+        comparison_seen.add(key)
+        comparisons.append({'probe': probe_index, 'line': line,
+                            'left_arg': left.id if isinstance(left, ast.Name) else None,
+                            'right_arg': right.id if isinstance(right, ast.Name) else None,
+                            'left_value': a, 'right_value': b})
+
+
 def observe(frame, event, value):
     if frame.f_code.co_filename != filename or frame.f_code.co_name == '<module>':
         return observe
@@ -136,6 +184,7 @@ def observe(frame, event, value):
         last_line[frame] = line
         if line in conditions:
             track_changes(frame, line)
+            track_comparisons(frame, line)
             # The first visit still gives context for conditions without changing variables.
             if len(snapshots) < 12 and not any(
                     s.get('kind') == 'condition' and s['line'] == line
@@ -216,11 +265,13 @@ try:
               'snapshots':snapshots,
               'last_returns':last_returns,
               'changes':[item for item in changes.values() if item['changes']],
+              'comparisons':comparisons,
               'probe_outcomes':outcomes}
 except Exception as error:
     result={'error':type(error).__name__,'snapshots':snapshots,
             'last_returns':last_returns,
             'changes':[item for item in changes.values() if item['changes']],
+            'comparisons':comparisons,
             'probe_arcs':{str(i):[list(a) for a in sorted(arcs)]
                           for i, arcs in probe_arcs.items()},
             'probe_outcomes':outcomes}

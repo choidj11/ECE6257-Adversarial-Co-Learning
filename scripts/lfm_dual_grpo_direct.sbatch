@@ -13,7 +13,7 @@
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:?Submit from project root}"
 source scripts/env.sh
-python3 scripts/check_quota.py --min-free-gib 10 --min-free-files 20000
+python3 scripts/check_quota.py --min-free-gib "${A1_MIN_FREE_GIB:-10}" --min-free-files 20000
 module load python/3.11.9
 train_python="$PROJECT_ROOT/.venv-grpo/bin/python"
 test -x "$train_python"

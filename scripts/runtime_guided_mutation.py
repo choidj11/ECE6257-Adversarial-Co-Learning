@@ -47,12 +47,13 @@ def candidate_values(seed, trace):
     return list(dict.fromkeys(v for v in values if abs(v) <= 10001))
 
 
-def guided_mutations(seed, trace, limit=4):
+def guided_mutations(seed, trace, limit=4, target_values=None):
     """Change one input while preserving its broad type and obvious seed invariants."""
     if limit < 0:
         raise ValueError("limit must be nonnegative")
     candidates, seen = [], {input_key(seed)}
     values = candidate_values(seed, trace)
+    target_values = target_values or {}
     raw_values = seed["args"] + list(seed["kwargs"].values())
 
     def make(container, key, replacement):
@@ -72,12 +73,12 @@ def guided_mutations(seed, trace, limit=4):
                 continue
             # A positive-only seed is weak evidence of a positive-only contract.
             # Keep negative candidates out until a task-specific contract says yes.
-            ordered = values
+            ordered = list(dict.fromkeys(target_values.get(key, []) + values)) if container == "args" else values
             for value in ordered:
                 if value != original and (original <= 0 or value > 0):
                     proposals.append(make(container, key, value))
         elif isinstance(original, list) and original and all(type(x) is int for x in original):
-            ordered = values
+            ordered = list(dict.fromkeys(target_values.get(key, []) + values)) if container == "args" else values
             sorted_input = original == sorted(original)
             unique_input = len(set(original)) == len(original)
             length_linked = any(type(v) is int and v == len(original) for v in raw_values)
