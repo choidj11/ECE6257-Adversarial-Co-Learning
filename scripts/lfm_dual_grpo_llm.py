@@ -46,6 +46,7 @@ from pathlib import Path
 from typing import List
 
 from lfm_grpo_gt import A1, MODEL, ROOT, TRAIN
+from combined_feedback import COMBINED_ARM, format_combined_feedback
 from feedback_signals import COVERAGE_ARMS, annotate_coverage, format_pilot_feedback
 
 TESTER_SYSTEM = "You are a helpful test case generation assistant."
@@ -112,11 +113,15 @@ def coverage_tester_prompts(rows, completions, n, arm, tokenizer, encode, limit)
         candidates.append(candidate)
 
     traces = {}
-    if arm in COVERAGE_ARMS:
+    uses_coverage = arm in (*COVERAGE_ARMS, COMBINED_ARM)
+    if uses_coverage:
         indices = [i for i, code in enumerate(candidates) if code]
-        results = collect_batch([candidates[i] for i in indices], [rows[i]["GT_test"][:2] for i in indices])
+        target_functions = ([rows[i]["extra_info"]["function_name"] for i in indices]
+                            if arm == COMBINED_ARM else None)
+        results = collect_batch([candidates[i] for i in indices],
+                                [rows[i]["GT_test"][:2] for i in indices], target_functions)
         traces = dict(zip(indices, results))
-    prompts, errors, labeled = [], 0, 0
+    prompts, errors, labeled, runtime_visible = [], 0, 0, 0
     for i, (row, code) in enumerate(zip(rows, candidates)):
         messages = tester_messages(row)
         content = messages[-1]["content"]
@@ -131,24 +136,33 @@ def coverage_tester_prompts(rows, completions, n, arm, tokenizer, encode, limit)
             content = messages[-1]["content"]
             prompt = with_context("")
             code = ""
-        if arm in COVERAGE_ARMS and code:
+        if uses_coverage and code:
             trace = traces[i]
             errors += bool(trace.get("error"))
             trace = annotate_coverage(code, trace)
             budget = 384
             while budget:
-                rendered = [format_pilot_feedback(trace, style, tokenizer, budget)[0]
-                            for style in COVERAGE_ARMS]
-                encoded = [with_context(text) for text in rendered]
+                if arm == COMBINED_ARM:
+                    feedback, has_label, has_runtime = format_combined_feedback(trace, tokenizer, budget)
+                    encoded = [with_context(feedback)]
+                    selected = encoded[0]
+                else:
+                    rendered = [format_pilot_feedback(trace, style, tokenizer, budget)[0]
+                                for style in COVERAGE_ARMS]
+                    encoded = [with_context(text) for text in rendered]
+                    selected = encoded[COVERAGE_ARMS.index(arm)]
+                    has_label, has_runtime = rendered[0] != rendered[1], False
                 overflow = max(map(len, encoded)) - limit
                 if overflow <= 0:
-                    prompt = encoded[COVERAGE_ARMS.index(arm)]
-                    labeled += rendered[0] != rendered[1]
+                    prompt = selected
+                    labeled += has_label
+                    runtime_visible += has_runtime
                     break
                 budget = max(0, budget - overflow)
         prompts.append(prompt)
     return prompts, {"coverage_collection_errors": errors, "coverage_label_visible": labeled,
-                     "coverage_candidates": sum(bool(code) for code in candidates)}
+                     "coverage_candidates": sum(bool(code) for code in candidates),
+                     "runtime_visible": runtime_visible}
 
 
 def dual_rewards(rows, coder_texts, tester_texts, n, mistake_book):
@@ -415,7 +429,7 @@ def complete_checkpoint(ckpt_dir: Path):
     return max(found)[1] if found else None
 
 
-def save_checkpoint(ckpt_dir, step, coder, tester, mistake_book, keep):
+def save_checkpoint(ckpt_dir, step, coder, tester, mistake_book, keep, weights_only=False):
     import torch
     d = ckpt_dir / f"step-{step}"
     if d.exists():
@@ -425,10 +439,14 @@ def save_checkpoint(ckpt_dir, step, coder, tester, mistake_book, keep):
         for f in MODEL.glob("*"):  # tokenizer, chat template, remote-code files for standalone loading
             if f.suffix in (".py", ".json", ".jinja") and not (d / pol.name / f.name).exists():
                 shutil.copy(f, d / pol.name / f.name)
-        torch.save({"opt": pol.opt.state_dict(), "sched": pol.sched.state_dict()}, d / f"{pol.name}_optim.pt")
-    (d / "mistake_book.json").write_text(json.dumps(mistake_book.mistake_book))
-    torch.save({"step": step, "torch": torch.get_rng_state(), "cuda": torch.cuda.get_rng_state(),
-                "py": random.getstate()}, d / "state.pt")
+        if not weights_only:
+            torch.save({"opt": pol.opt.state_dict(), "sched": pol.sched.state_dict()}, d / f"{pol.name}_optim.pt")
+    if weights_only:
+        (d / "WEIGHTS_ONLY").touch()
+    else:
+        (d / "mistake_book.json").write_text(json.dumps(mistake_book.mistake_book))
+        torch.save({"step": step, "torch": torch.get_rng_state(), "cuda": torch.cuda.get_rng_state(),
+                    "py": random.getstate()}, d / "state.pt")
     (d / "COMPLETE").write_text(str(step))
     old = sorted((int(p.name.split("-")[1]), p) for p in ckpt_dir.glob("step-*") if p != d)
     for _, p in old[:max(0, len(old) - (keep - 1))]:
@@ -446,14 +464,17 @@ def main():
     ap.add_argument("--save-at", default="half,last",
                     help="comma list of steps, 'half', 'last', or 'none'")
     ap.add_argument("--keep", type=int, default=2)
+    ap.add_argument("--final-weights-only", action="store_true",
+                    help="Export both policies at the terminal step without optimizer or RNG state")
     ap.add_argument("--eval-every", type=int, default=100, help="0 disables held-out eval")
     ap.add_argument("--stop-after-step", type=int, default=None)
+    ap.add_argument("--require-resume-step", type=int, default=None)
     ap.add_argument("--lr", type=float, default=1e-6)
     ap.add_argument("--beta", type=float, default=0.001)
     ap.add_argument("--max-completion-length", type=int, default=1024)
     ap.add_argument("--micro-batch", type=int, default=16)
     ap.add_argument("--vllm-mem", type=float, default=0.3)
-    ap.add_argument("--tester-feedback", choices=("black-box", "candidate-only", *COVERAGE_ARMS),
+    ap.add_argument("--tester-feedback", choices=("black-box", "candidate-only", *COVERAGE_ARMS, COMBINED_ARM),
                     default="black-box")
     ap.add_argument("--shuffle-training", action="store_true", help="Shuffle all training rows with seed 42")
     args = ap.parse_args()
@@ -477,7 +498,8 @@ def main():
     out, ckpt_dir = args.output, args.output / "ckpt"
     ckpt_dir.mkdir(parents=True, exist_ok=True)
     protocol = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(args).items()
-                if k not in ("output", "stop_after_step", "save_at", "keep", "eval_every", "micro_batch")}
+                if k not in ("output", "stop_after_step", "save_at", "keep", "eval_every", "micro_batch",
+                             "final_weights_only", "require_resume_step")}
     protocol.update(model=str(MODEL), question_ids=[r["extra_info"]["question_id"] for r in rows],
                     reward="Code-A1 acg_llm, alpha 0.5, black-box tester, shared n x n grid, Mistake Book"
                     if args.tester_feedback == "black-box"
@@ -507,11 +529,21 @@ def main():
     if max(map(len, coder_prompts + tester_prompts)) + args.max_completion_length > 4096:
         raise ValueError("A training prompt plus its completion exceeds the 4096-token vLLM context")
 
+    resume = complete_checkpoint(ckpt_dir)
+    if resume is not None and (resume / "WEIGHTS_ONLY").exists():
+        if resume.name != f"step-{args.max_steps}":
+            raise ValueError(f"Cannot resume from a weights-only checkpoint: {resume}")
+        log(event="already_complete", path=str(resume))
+        return
+    if args.require_resume_step is not None and (
+        resume is None or resume.name != f"step-{args.require_resume_step}"
+    ):
+        raise ValueError(f"Expected a complete checkpoint at step {args.require_resume_step}, found {resume}")
+
     coder, tester = Policy("coder", args, args.max_steps), Policy("tester", args, args.max_steps)
     MistakeBook = load_mistake_book_class()
     mistake_book = MistakeBook(str(out / "mistake_book_unused"), 0)
     start = 0
-    resume = complete_checkpoint(ckpt_dir)
     if resume is not None:
         from safetensors.torch import load_file
         for pol in (coder, tester):
@@ -594,7 +626,8 @@ def main():
             run_eval(step)
         if step in save_at:
             ts0 = time.time()
-            save_checkpoint(ckpt_dir, step, coder, tester, mistake_book, args.keep)
+            save_checkpoint(ckpt_dir, step, coder, tester, mistake_book, args.keep,
+                            weights_only=args.final_weights_only and step == args.max_steps)
             log(event="checkpoint", step=step, seconds=time.time() - ts0)
         if stop:
             break

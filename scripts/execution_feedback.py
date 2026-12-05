@@ -7,11 +7,17 @@ import time
 from sandbox_fusion import run_code, RunCodeRequest
 
 PROFILER = Path(__file__).with_name('profile_probe.py').read_text()
+RUNTIME_PROFILER = Path(__file__).with_name('profile_runtime_probe.py').read_text()
 
 
-def collect_feedback(code, probes):
+def collect_feedback(code, probes, target_function=None):
     started=time.monotonic()
-    script=f'SOURCE={str(code)!r}\nTESTS={list(map(str,probes))!r}\n'+PROFILER
+    profiler = PROFILER
+    script = f'SOURCE={str(code)!r}\nTESTS={list(map(str, probes))!r}\n'
+    if target_function is not None:
+        profiler = RUNTIME_PROFILER
+        script += f'TARGET_FUNCTION={target_function!r}\n'
+    script += profiler
     try:
         response=run_code(RunCodeRequest(code=script, language='python', run_timeout=10),
                           max_attempts=1, client_timeout=20)
@@ -48,6 +54,8 @@ def format_feedback(trace, variant, tokenizer, max_tokens=384):
             return prefix+'{"collection_error":"feedback too long"}',len(tokenizer.encode(prefix))+12
 
 
-def collect_batch(codes, probes):
+def collect_batch(codes, probes, target_functions=None):
     with ThreadPoolExecutor(max_workers=4) as executor:
-        return list(executor.map(collect_feedback,codes,probes))
+        if target_functions is None:
+            return list(executor.map(collect_feedback, codes, probes))
+        return list(executor.map(collect_feedback, codes, probes, target_functions))

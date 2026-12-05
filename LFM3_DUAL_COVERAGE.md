@@ -62,6 +62,27 @@ All scores use the 542-task validation set and the final step-2,422 coder checkp
 
 Candidate-only scored highest on all four metrics. At 4,096 tokens, candidate-only passed 414 tasks, raw arcs passed 402, and branch predicates passed 398. Branch predicates had zero greedy truncations at both token budgets, compared with 118 at 1,024 tokens and 60 at 4,096 tokens for raw arcs.
 
+### Comparison with Tianyou’s baselines
+
+The untrained coder and Tianyou’s full black-box dual run were evaluated on the same 542 tasks with the corrected harness.
+
+| Reference model | Greedy pass@1 (1,024 tokens) | Greedy pass@1 (4,096 tokens) | Sampled pass@1 | Pass@8 |
+|---|---:|---:|---:|---:|
+| [Base LFM3-1.7B](report/lfm3-full-val/base/summary.json) | 55.35% | 69.93% | 56.69% | 74.72% |
+| [Plain coder + tester, step 1,614](report/lfm3-full-val/final-step1614/summary.json) | 73.43% | 73.06% | 72.42% | 82.47% |
+
+At 4,096 tokens, candidate-only passed 18 more tasks than plain dual, raw arcs passed six more, and branch predicates passed two more. The plain dual tester saw the problem and signature. Candidate-only also showed it a fresh coder solution. Plain dual trained on 9,684 filtered problems at six problems per step, while the matched coverage runs used 9,688 problems at four per step. The prompt and training differences both contribute to the comparison. [Plain dual setup](LFM3_DUAL_LLM_FULL_RESULTS.md)
+
+Tianyou’s ground-truth coder-only run trained one policy on reference tests. It tied the short plain dual run at 54/64 greedy passes after 32 steps. That evaluation used the older harness, which could define the test function without calling it. The coder-only checkpoint has no corrected full-validation score in the repository. [Short-run comparison](LFM3_DUAL_LLM_RESULTS.md) · [Harness correction](LFM3_FULL_VAL_EVAL.md)
+
+### Where AST labels helped
+
+In the frozen-tester pilot, a fresh reference-valid assertion hit a named missed branch on 26/50 tasks with AST labels and 7/50 with raw arcs. These 50 tasks had a visible label and paired measurements. Each arm discovered one bug across the 152 pilot tasks. The pilot shows improved branch targeting, with too few bug discoveries to establish an improvement in fault detection. [Pilot results](COVERAGE_FEEDBACK_PLAN.md)
+
+In the completed AST run, labels were visible on 5,622 of 9,688 training problems (58.0%). A label describes one rollout, while the tester reward averages over the problem’s valid coder rollouts and has no direct term for hitting that branch. The AST arm averaged 8.03 reference-valid assertions per generated test set and a logged attack rate of 15.33%. Raw arcs averaged 7.89 and 16.72%, respectively. These are descriptive averages over the 2,422 completed optimizer steps per arm, counting the final attempt for replayed steps. Each arm’s coder evolved during training, so the averages combine changes in coder and tester behavior. [Trainer and reward aggregation](scripts/lfm_dual_grpo_llm.py)
+
+At 4,096 tokens, AST passed 34 validation tasks that raw arcs failed. Raw arcs passed 38 that AST failed. The paired difference was −0.74 percentage points (95% paired task-bootstrap interval −3.87 to +2.40 points, 20,000 resamples, seed 42). The interval measures task variation for these checkpoints. Each arm used one training seed. [AST per-task results](report/lfm3-dual-coverage/branch-predicates/tasks.jsonl) · [Raw-arcs per-task results](report/lfm3-dual-coverage/coverage-arcs/tasks.jsonl)
+
 ### Raw-arcs truncation follow-up
 
 Of the 60 raw-arcs completions that reached 4,096 tokens, 38 passed and 22 failed. The original evaluator saved outcomes and truncation flags. Slurm job `7524149` regenerated the first 10 truncated failures in validation order using the final raw-arcs checkpoint and the original greedy decoding settings with a smaller batch. Six hit the token limit again, including one that passed. The four that stopped earlier all failed.

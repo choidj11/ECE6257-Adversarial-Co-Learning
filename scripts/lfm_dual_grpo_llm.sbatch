@@ -15,7 +15,7 @@ cd "${SLURM_SUBMIT_DIR:?Submit from project root}"
 source scripts/env.sh
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
 # One checkpoint ~41 GiB (coder + tester fp32 weights + AdamW moments); two are kept (half, last).
-python3 scripts/check_quota.py --min-free-gib 85 --min-free-files 20000
+python3 scripts/check_quota.py --min-free-gib "${LFM_GRPO_MIN_FREE_GIB:-85}" --min-free-files 20000
 # Keep job caches on node-local NVMe.
 local=/tmp/lfm-gt-$USER-$SLURM_JOB_ID
 mkdir -p "$local"/{tmp,triton,inductor,vllm,hf-modules}
