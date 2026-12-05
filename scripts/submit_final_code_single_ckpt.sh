@@ -22,10 +22,10 @@ common=(
     --tester-context code --tester-target-weight 0 --micro-batch 2
 )
 mkdir -p "$output"
-python3 - "$output" "$train" <<'PY'
+python3 - "$output" "$train" "${common[@]}" <<'PY'
 import datetime, hashlib, json, pathlib, subprocess, sys
 
-output, train = map(pathlib.Path, sys.argv[1:])
+output, train = map(pathlib.Path, sys.argv[1:3])
 def digest(path):
     h = hashlib.sha256()
     with open(path, 'rb') as stream:
@@ -46,10 +46,22 @@ manifest = {
     'selection_evidence': 'RUNTIME_CONTROL_STATUS.md corrected 542-task results and LFM3_RUNTIME_V9_COMPARISON_GAP.md',
     'seed': 42, 'dataset_rows': 9684, 'rollout_n': 8,
     'problems_per_step': 6, 'max_steps': 1614, 'micro_batch': 2,
+    'training_argv': ['scripts/lfm_dual_grpo_llm.py', *sys.argv[3:]],
     'checkpoint_policy': 'one complete checkpoint retained; step 800 is overwritten at final step 1614',
     'file_sha256': {str(path): digest(path) for path in paths},
 }
 (output / 'run_manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+PY
+"$PROJECT_ROOT/.venv-grpo/bin/python" - "$output" <<'PY'
+import importlib.metadata as metadata
+import json
+from pathlib import Path
+import sys
+
+packages = sorted((d.metadata['Name'], d.version) for d in metadata.distributions()
+                  if d.metadata.get('Name'))
+(Path(sys.argv[1]) / 'package_versions.json').write_text(
+    json.dumps(packages, indent=2) + '\n')
 PY
 
 # Both jobs use the same ckpt directory. The low-space save routine removes
