@@ -97,7 +97,7 @@ Each code falls into one of four cells:
 - **Recall** = wrong codes flagged / all wrong codes. **False alarm** = right codes flagged / all right codes. These measure the tester.
 - **Final** scores are pass@1 / pass@8 computed on turn-2 codes for flagged codes and turn-1 codes for the rest.
 
-The denominators differ between coders, because each coder makes its own mistakes. Turn-1 accuracy is about the same for all three (73-75%), so the fix rates are roughly comparable. A stricter version would give all coders the same set of wrong codes.
+The denominators differ between coders, because each coder makes its own mistakes. Turn-1 accuracy is about the same for all three (73-75%), so the fix rates are roughly comparable. A stricter version would give all coders the same set of wrong codes; that is done in `LFM3_FEEDBACK_MATCHED_RESULTS.md`, and the ranking holds.
 
 ## Results
 
@@ -209,7 +209,7 @@ Both runs plateau after about step 800. The plain dual run's in-process evals us
 ## Caveats
 
 - Greedy decoding is not bit-exact across vLLM runs. The same coder-only checkpoint scores 74.0% greedy in the two-turn eval and 72.9% in the single-turn eval; the in-process and standalone evals of dual + feedback at step 1614 give 74.7% and 73.8%. Greedy differences of about 1 pp between separate runs are noise.
-- The feedback run trains on about 75% more coder samples per step. A control with the same extra turn but no test information (`--feedback-mode blind`) is implemented and smoke-tested (job 7469696) but not run. The two-turn eval already shows that the test information is what drives the fix rate at inference.
+- The feedback run trains on about 75% more coder samples per step. A control with the same extra turn but no test information (`--feedback-mode blind`) was run afterwards (`LFM3_BLIND_CONTROL_RESULTS.md`): on identical flagged code it reaches a 29.4% fix rate, against 19.7% for plain dual and 42.2% for dual + feedback, so the test information accounts for about 60% of the gain.
 - Fix rates of different coders are measured on different sets of wrong code (see Metrics).
 - The coder-only reward uses the GT tests directly, a stronger and cleaner signal than the dual coder's tester tests.
 

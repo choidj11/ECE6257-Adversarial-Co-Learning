@@ -4,6 +4,7 @@ Reproduce Code-A1's adversarial coder–tester co-training and evaluate how bran
 - [LFM3 dual-policy training and held-out results](LFM3_TRAINING_RESULTS.md) (128 steps; tester valid assertions +38%; coder pass@1 -3.1 pp)
 
 - [LFM3-1.7B inference-only results](LFM3_EVALUATION.md) (128-task feasibility and full benchmarks completed; W&B disabled)
+- LFM3 tester-feedback study: [dual + feedback and coder-only](LFM3_DUAL_FEEDBACK_RESULTS.md), [same-code and compute-matched evals](LFM3_FEEDBACK_MATCHED_RESULTS.md), [blind-feedback training control](LFM3_BLIND_CONTROL_RESULTS.md) (test feedback training doubles the fix rate on identical code; ~60% of the gain comes from the test information)
 - [Progress and seven-week plan](progress.md)
 - [Study results and final report](FINAL_REPORT.md) (resource-limited, 32 steps, one seed)
 - [Environment, data, Slurm, and operating instructions](ENVIRONMENT.md)
