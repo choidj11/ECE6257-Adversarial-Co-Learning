@@ -1,0 +1,260 @@
+{
+  "inputs": {
+    "final": "artifacts/final-code-full-2026-12-05/eval-full-corrected/final/tasks.jsonl",
+    "prior_code": "artifacts/lfm-dual-code-full-mb2/eval-full-corrected/code-step1614/tasks.jsonl",
+    "prior_runtime": "artifacts/lfm-dual-runtime-full-mb2/eval-full-corrected/runtime-step1614/tasks.jsonl"
+  },
+  "interpretation": {
+    "prior_code_vs_prior_runtime": "Matched prior code-only versus runtime-context ablation.",
+    "final_vs_prior_code": "Separate code-only training runs; differences include run variability and are not a runtime effect.",
+    "final_vs_prior_runtime": "Descriptive cross-run comparison; do not attribute its difference solely to runtime."
+  },
+  "subsets": {
+    "all": {
+      "tasks": 542,
+      "prior_code_vs_prior_runtime": {
+        "greedy_pass_at_1": {
+          "left_pct": 72.14022140221402,
+          "right_pct": 72.14022140221402,
+          "left_minus_right_percentage_points": 0.0,
+          "left_better_tasks": 32,
+          "right_better_tasks": 32,
+          "tied_tasks": 478
+        },
+        "sampled_pass_at_1": {
+          "left_pct": 72.85516605166052,
+          "right_pct": 71.26383763837639,
+          "left_minus_right_percentage_points": 1.5913284132841328,
+          "left_better_tasks": 105,
+          "right_better_tasks": 75,
+          "tied_tasks": 362
+        },
+        "pass_at_8": {
+          "left_pct": 83.94833948339483,
+          "right_pct": 82.28782287822878,
+          "left_minus_right_percentage_points": 1.6605166051660516,
+          "left_better_tasks": 23,
+          "right_better_tasks": 14,
+          "tied_tasks": 505
+        }
+      },
+      "final_vs_prior_code": {
+        "greedy_pass_at_1": {
+          "left_pct": 75.83025830258302,
+          "right_pct": 72.14022140221402,
+          "left_minus_right_percentage_points": 3.690036900369004,
+          "left_better_tasks": 35,
+          "right_better_tasks": 15,
+          "tied_tasks": 492
+        },
+        "sampled_pass_at_1": {
+          "left_pct": 73.73154981549816,
+          "right_pct": 72.85516605166052,
+          "left_minus_right_percentage_points": 0.8763837638376384,
+          "left_better_tasks": 93,
+          "right_better_tasks": 83,
+          "tied_tasks": 366
+        },
+        "pass_at_8": {
+          "left_pct": 83.57933579335793,
+          "right_pct": 83.94833948339483,
+          "left_minus_right_percentage_points": -0.36900369003690037,
+          "left_better_tasks": 12,
+          "right_better_tasks": 14,
+          "tied_tasks": 516
+        }
+      },
+      "final_vs_prior_runtime": {
+        "greedy_pass_at_1": {
+          "left_pct": 75.83025830258302,
+          "right_pct": 72.14022140221402,
+          "left_minus_right_percentage_points": 3.690036900369004,
+          "left_better_tasks": 40,
+          "right_better_tasks": 20,
+          "tied_tasks": 482
+        },
+        "sampled_pass_at_1": {
+          "left_pct": 73.73154981549816,
+          "right_pct": 71.26383763837639,
+          "left_minus_right_percentage_points": 2.467712177121771,
+          "left_better_tasks": 109,
+          "right_better_tasks": 77,
+          "tied_tasks": 356
+        },
+        "pass_at_8": {
+          "left_pct": 83.57933579335793,
+          "right_pct": 82.28782287822878,
+          "left_minus_right_percentage_points": 1.2915129151291513,
+          "left_better_tasks": 22,
+          "right_better_tasks": 15,
+          "tied_tasks": 505
+        }
+      },
+      "gt_solvable_mismatches": []
+    },
+    "humanevalplus": {
+      "tasks": 164,
+      "prior_code_vs_prior_runtime": {
+        "greedy_pass_at_1": {
+          "left_pct": 73.17073170731707,
+          "right_pct": 73.17073170731707,
+          "left_minus_right_percentage_points": 0.0,
+          "left_better_tasks": 13,
+          "right_better_tasks": 13,
+          "tied_tasks": 138
+        },
+        "sampled_pass_at_1": {
+          "left_pct": 75.0,
+          "right_pct": 70.96036585365853,
+          "left_minus_right_percentage_points": 4.039634146341464,
+          "left_better_tasks": 45,
+          "right_better_tasks": 25,
+          "tied_tasks": 94
+        },
+        "pass_at_8": {
+          "left_pct": 90.85365853658537,
+          "right_pct": 85.97560975609755,
+          "left_minus_right_percentage_points": 4.878048780487805,
+          "left_better_tasks": 12,
+          "right_better_tasks": 4,
+          "tied_tasks": 148
+        }
+      },
+      "final_vs_prior_code": {
+        "greedy_pass_at_1": {
+          "left_pct": 78.04878048780488,
+          "right_pct": 73.17073170731707,
+          "left_minus_right_percentage_points": 4.878048780487805,
+          "left_better_tasks": 14,
+          "right_better_tasks": 6,
+          "tied_tasks": 144
+        },
+        "sampled_pass_at_1": {
+          "left_pct": 76.3719512195122,
+          "right_pct": 75.0,
+          "left_minus_right_percentage_points": 1.3719512195121952,
+          "left_better_tasks": 34,
+          "right_better_tasks": 31,
+          "tied_tasks": 99
+        },
+        "pass_at_8": {
+          "left_pct": 88.41463414634147,
+          "right_pct": 90.85365853658537,
+          "left_minus_right_percentage_points": -2.4390243902439024,
+          "left_better_tasks": 2,
+          "right_better_tasks": 6,
+          "tied_tasks": 156
+        }
+      },
+      "final_vs_prior_runtime": {
+        "greedy_pass_at_1": {
+          "left_pct": 78.04878048780488,
+          "right_pct": 73.17073170731707,
+          "left_minus_right_percentage_points": 4.878048780487805,
+          "left_better_tasks": 16,
+          "right_better_tasks": 8,
+          "tied_tasks": 140
+        },
+        "sampled_pass_at_1": {
+          "left_pct": 76.3719512195122,
+          "right_pct": 70.96036585365853,
+          "left_minus_right_percentage_points": 5.411585365853658,
+          "left_better_tasks": 43,
+          "right_better_tasks": 28,
+          "tied_tasks": 93
+        },
+        "pass_at_8": {
+          "left_pct": 88.41463414634147,
+          "right_pct": 85.97560975609755,
+          "left_minus_right_percentage_points": 2.4390243902439024,
+          "left_better_tasks": 8,
+          "right_better_tasks": 4,
+          "tied_tasks": 152
+        }
+      },
+      "gt_solvable_mismatches": []
+    },
+    "mbppplus": {
+      "tasks": 378,
+      "prior_code_vs_prior_runtime": {
+        "greedy_pass_at_1": {
+          "left_pct": 71.6931216931217,
+          "right_pct": 71.6931216931217,
+          "left_minus_right_percentage_points": 0.0,
+          "left_better_tasks": 19,
+          "right_better_tasks": 19,
+          "tied_tasks": 340
+        },
+        "sampled_pass_at_1": {
+          "left_pct": 71.92460317460318,
+          "right_pct": 71.39550264550265,
+          "left_minus_right_percentage_points": 0.5291005291005291,
+          "left_better_tasks": 60,
+          "right_better_tasks": 50,
+          "tied_tasks": 268
+        },
+        "pass_at_8": {
+          "left_pct": 80.95238095238095,
+          "right_pct": 80.68783068783068,
+          "left_minus_right_percentage_points": 0.26455026455026454,
+          "left_better_tasks": 11,
+          "right_better_tasks": 10,
+          "tied_tasks": 357
+        }
+      },
+      "final_vs_prior_code": {
+        "greedy_pass_at_1": {
+          "left_pct": 74.86772486772487,
+          "right_pct": 71.6931216931217,
+          "left_minus_right_percentage_points": 3.1746031746031744,
+          "left_better_tasks": 21,
+          "right_better_tasks": 9,
+          "tied_tasks": 348
+        },
+        "sampled_pass_at_1": {
+          "left_pct": 72.58597883597884,
+          "right_pct": 71.92460317460318,
+          "left_minus_right_percentage_points": 0.6613756613756614,
+          "left_better_tasks": 59,
+          "right_better_tasks": 52,
+          "tied_tasks": 267
+        },
+        "pass_at_8": {
+          "left_pct": 81.48148148148148,
+          "right_pct": 80.95238095238095,
+          "left_minus_right_percentage_points": 0.5291005291005291,
+          "left_better_tasks": 10,
+          "right_better_tasks": 8,
+          "tied_tasks": 360
+        }
+      },
+      "final_vs_prior_runtime": {
+        "greedy_pass_at_1": {
+          "left_pct": 74.86772486772487,
+          "right_pct": 71.6931216931217,
+          "left_minus_right_percentage_points": 3.1746031746031744,
+          "left_better_tasks": 24,
+          "right_better_tasks": 12,
+          "tied_tasks": 342
+        },
+        "sampled_pass_at_1": {
+          "left_pct": 72.58597883597884,
+          "right_pct": 71.39550264550265,
+          "left_minus_right_percentage_points": 1.1904761904761905,
+          "left_better_tasks": 66,
+          "right_better_tasks": 49,
+          "tied_tasks": 263
+        },
+        "pass_at_8": {
+          "left_pct": 81.48148148148148,
+          "right_pct": 80.68783068783068,
+          "left_minus_right_percentage_points": 0.7936507936507936,
+          "left_better_tasks": 14,
+          "right_better_tasks": 11,
+          "tied_tasks": 353
+        }
+      },
+      "gt_solvable_mismatches": []
+    }
+  }
+}

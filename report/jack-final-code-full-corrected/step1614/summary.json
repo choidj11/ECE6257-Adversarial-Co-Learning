@@ -1,0 +1,51 @@
+{
+  "checkpoint": "artifacts/final-code-full-2026-12-05/ckpt/step-1614/coder",
+  "label": "final",
+  "subset": "all",
+  "max_bytes": 4194304,
+  "timeout_s": 20,
+  "all": {
+    "tasks": 542,
+    "gt_solvable": 506,
+    "greedy_pass_at_1": 0.7583025830258303,
+    "greedy_truncated": 2,
+    "greedy4096_pass_at_1": 0.7601476014760148,
+    "greedy4096_truncated": 0,
+    "sampled_pass_at_1": 0.7373154981549815,
+    "pass_at_8": 0.8357933579335793,
+    "correct_samples": 3197
+  },
+  "held64": {
+    "tasks": 64,
+    "gt_solvable": 59,
+    "greedy_pass_at_1": 0.71875,
+    "greedy_truncated": 1,
+    "greedy4096_pass_at_1": 0.734375,
+    "greedy4096_truncated": 0,
+    "sampled_pass_at_1": 0.689453125,
+    "pass_at_8": 0.8125,
+    "correct_samples": 353
+  },
+  "humanevalplus": {
+    "tasks": 164,
+    "gt_solvable": 130,
+    "greedy_pass_at_1": 0.7804878048780488,
+    "greedy_truncated": 1,
+    "greedy4096_pass_at_1": 0.7865853658536586,
+    "greedy4096_truncated": 0,
+    "sampled_pass_at_1": 0.7637195121951219,
+    "pass_at_8": 0.8841463414634146,
+    "correct_samples": 1002
+  },
+  "mbppplus": {
+    "tasks": 378,
+    "gt_solvable": 376,
+    "greedy_pass_at_1": 0.7486772486772487,
+    "greedy_truncated": 1,
+    "greedy4096_pass_at_1": 0.7486772486772487,
+    "greedy4096_truncated": 0,
+    "sampled_pass_at_1": 0.7258597883597884,
+    "pass_at_8": 0.8148148148148148,
+    "correct_samples": 2195
+  }
+}

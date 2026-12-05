@@ -28,6 +28,8 @@ The only retained complete checkpoint is `artifacts/final-code-full-2026-12-05/c
 
 The output directory contains `run_manifest.json` (exact command, source commit, seed, model/data/source SHA-256, and job IDs), `protocol.json`, `package_versions.json`, `metrics.jsonl`, `samples_step1.json`, per-step `eval/`, corrected `eval-full-corrected/final/{summary.json,tasks.jsonl}`, `eval-full-corrected/paired_comparison.json`, `FINAL_RUN_VERIFICATION.json`, and `FINAL_RUN_REPORT.md`. Slurm logs are `artifacts/setup/lfm-runtime-smoke-{7565641,7565642}.log`, `lfm-evalfull-7565703.log`, and `verify-final-7565860.log`.
 
+Small reviewable copies of the final summary, all 542 task records, paired comparison, verification, manifest, and report are tracked under `report/jack-final-code-full-corrected/step1614/` on Jack's branch.
+
 The training configuration was seed 42, all 9,684 KodCode problems, 1,614 steps, rollout n=8, six problems per step, micro-batch 2, learning rate 1e-6, beta 0.001, 1,024 output tokens, and internal evaluations every 100 steps and at the end. `run_manifest.json` records the exact arguments and 201 installed package versions are saved separately. The final verification checked all 1,614 metric steps, protocol, source file hashes, saved package versions, checkpoint contents/count, final internal evaluation, resume point, both training logs, evaluation log, and corrected 542-task result.
 
 A local light backup of the config, metrics, logs, task-level evaluation and verification (34 files, 117.6 MiB, with SHA-256 manifest) is at `/Users/jackli/Documents/ChatGPT/ECE 6257/runtime-feedback/final-run-backup-2026-12-05/`. The 38.683 GiB checkpoint remains only on PACE; the local backup does not include another checkpoint.

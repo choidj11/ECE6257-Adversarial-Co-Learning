@@ -1,0 +1,69 @@
+{
+  "passed": true,
+  "checks": {
+    "all_training_steps": true,
+    "protocol": true,
+    "source_files_match_manifest": true,
+    "package_versions_saved": true,
+    "one_final_checkpoint": true,
+    "checkpoint_contents": true,
+    "final_training_eval": true,
+    "resumed_from_midpoint": true,
+    "training_logs": true,
+    "evaluation_log": true,
+    "corrected_full_evaluation": true
+  },
+  "detail": {
+    "recorded_step_count": 1614,
+    "last_step": 1614,
+    "checkpoint_dirs": [
+      "/storage/ice1/1/5/jli3596/a1-jack/runtime-dual-grpo/artifacts/final-code-full-2026-12-05/ckpt/step-1614"
+    ],
+    "checkpoint_bytes": 41536042813,
+    "checkpoint_gib": 38.683,
+    "training_eval_steps": [
+      0,
+      100,
+      200,
+      300,
+      400,
+      500,
+      600,
+      700,
+      800,
+      900,
+      1000,
+      1100,
+      1200,
+      1300,
+      1400,
+      1500,
+      1600,
+      1614
+    ],
+    "resume_steps": [
+      0,
+      800
+    ],
+    "corrected_full_metrics": {
+      "tasks": 542,
+      "gt_solvable": 506,
+      "greedy_pass_at_1": 0.7583025830258303,
+      "greedy_truncated": 2,
+      "greedy4096_pass_at_1": 0.7601476014760148,
+      "greedy4096_truncated": 0,
+      "sampled_pass_at_1": 0.7373154981549815,
+      "pass_at_8": 0.8357933579335793,
+      "correct_samples": 3197
+    },
+    "training_output": "/storage/ice1/1/5/jli3596/a1-jack/runtime-dual-grpo/artifacts/final-code-full-2026-12-05",
+    "corrected_evaluation_summary": "/storage/ice1/1/5/jli3596/a1-jack/runtime-dual-grpo/artifacts/final-code-full-2026-12-05/eval-full-corrected/final/summary.json"
+  },
+  "source_commit": "5b8f5ccdc0cab759055d2f105627850c88c5167d",
+  "slurm_jobs": {
+    "through_800": "7565641",
+    "through_1614": "7565642",
+    "corrected_542_task_eval": "7565703",
+    "final_verification": "7565860"
+  }
+}
