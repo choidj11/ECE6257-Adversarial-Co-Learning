@@ -27,6 +27,16 @@ A one-step H200 preflight gates training. Training is split at step 1,211 to fit
 
 The jobs write to `artifacts/lfm3-kodcode-ast-runtime/`. The submission manifest records job IDs in `jobs.tsv`. The final CPU job writes `LFM3_AST_RUNTIME_RESULTS.md` after both validators finish. Existing per-task control records stay in `artifacts/lfm3-kodcode-coverage-mb2/tester-ult/`.
 
+| Stage | Slurm job |
+|---|---:|
+| One-step H200 preflight | 7556849 |
+| Training through step 1,211 | 7556850 |
+| Resume through step 2,422 | 7556851 |
+| Full coder validation | 7556852 |
+| Tester validation through query 2 | 7556853 |
+| Tester validation through query 5 | 7556854 |
+| Markdown comparison | 7556855 |
+
 ## Reproduction
 
 Use the existing shared GRPO runtime, Sandbox Fusion setup, and benchmark files. For tester validation, use `datasets/ULT_Lite.jsonl` from UnLeakedTestBench commit `d992b2d95ff0bececa90bfccd1ea683a3a2bea18` at `artifacts/lfm3-kodcode-coverage-mb2/tester-ult/ULT_Lite.jsonl`.
