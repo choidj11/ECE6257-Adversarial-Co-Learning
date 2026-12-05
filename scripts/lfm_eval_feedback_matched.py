@@ -61,21 +61,24 @@ def main():
     gt_ok = pmap(lambda i: run(rows[i], gts[i]), range(P))
     print(f"GT solvable: {sum(gt_ok)}/{P}", flush=True)
 
+    # Tester test sets (once, shared by every coder), in a child process that exits afterwards: a tester engine
+    # kept alive next to the coders grew to 46-54 GiB, far over its share, and caused OOMs (jobs 7544423, 7570490).
+    import multiprocessing
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(1, mp_context=multiprocessing.get_context("spawn")) as px:
+        test_texts = px.submit(gen_test_texts, args.tester, [tester_messages(r) for r in rows], N_SETS).result()
+    tests = A1.extract_testcase_from_response(test_texts)[0]
+
     from vllm import LLM, SamplingParams
-    mem = round(0.72 / (len(names) + 1), 3)  # headroom: at 0.88 one engine overran its share (OOM, job 7544423)
+    mem = round(0.72 / len(names), 3)
     mk = lambda path: LLM(model=path, tokenizer=str(MODEL), dtype="bfloat16", seed=2026, max_model_len=8192,
                           gpu_memory_utilization=mem, trust_remote_code=True)
     eng = {n: mk(coders[n]) for n in names}
-    tester = mk(args.tester)
     tok = eng[names[0]].get_tokenizer()
     render = lambda msgs: tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True,
                                                   enable_thinking=False)
     ntok = lambda msgs: len(tok(render(msgs), add_special_tokens=False)["input_ids"])
     samp = lambda tokens, n=1: SamplingParams(temperature=0.7, top_p=0.95, max_tokens=tokens, n=n, seed=2026)
-
-    # ---- tester test sets (once, shared by every coder)
-    t = tester.generate([render(tester_messages(r)) for r in rows], samp(1024, N_SETS))
-    tests = A1.extract_testcase_from_response([o.text for ro in t for o in ro.outputs])[0]
 
     def tester_score(texts, tidx):
         """Per response: (valid, share of valid tester tests passed, failing tests most frequent first)."""
@@ -190,6 +193,18 @@ def main():
         (args.output_dir / name).write_text("".join(json.dumps(r) + "\n" for r in data))
     (args.output_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(json.dumps(summary, indent=2), flush=True)
+
+
+def gen_test_texts(tester_path, messages, n_sets):
+    """N_SETS tester samples per task (T 0.7, as in training); runs in its own process."""
+    from vllm import LLM, SamplingParams
+    llm = LLM(model=tester_path, tokenizer=str(MODEL), dtype="bfloat16", seed=2026, max_model_len=8192,
+              gpu_memory_utilization=0.8, trust_remote_code=True)
+    tok = llm.get_tokenizer()
+    prompts = [tok.apply_chat_template(m, tokenize=False, add_generation_prompt=True, enable_thinking=False)
+               for m in messages]
+    out = llm.generate(prompts, SamplingParams(temperature=0.7, top_p=0.95, max_tokens=1024, n=n_sets, seed=2026))
+    return [o.text for ro in out for o in ro.outputs]
 
 
 def rec(rows, held, k, V):
