@@ -1,0 +1,1385 @@
+{
+  "review_basis": "Manual review of task descriptions, inputs, reference and candidate code. Conservative labels apply only to raw differences, not every generated input.",
+  "cases": [
+    {
+      "split": "development",
+      "arm": "control",
+      "task": 2,
+      "option": 0,
+      "input": {
+        "args": [
+          ""
+        ],
+        "kwargs": {}
+      },
+      "status": "uncertain",
+      "reason": "Description mentions an extra k absent from the signature."
+    },
+    {
+      "split": "development",
+      "arm": "control",
+      "task": 2,
+      "option": 1,
+      "input": {
+        "args": [
+          "a"
+        ],
+        "kwargs": {}
+      },
+      "status": "uncertain",
+      "reason": "Description mentions an extra k absent from the signature."
+    },
+    {
+      "split": "development",
+      "arm": "control",
+      "task": 2,
+      "option": 2,
+      "input": {
+        "args": [
+          "abacb"
+        ],
+        "kwargs": {}
+      },
+      "status": "uncertain",
+      "reason": "Description mentions an extra k absent from the signature."
+    },
+    {
+      "split": "development",
+      "arm": "control",
+      "task": 2,
+      "option": 3,
+      "input": {
+        "args": [
+          "abacbcc"
+        ],
+        "kwargs": {}
+      },
+      "status": "uncertain",
+      "reason": "Description mentions an extra k absent from the signature."
+    },
+    {
+      "split": "development",
+      "arm": "seed_only",
+      "task": 2,
+      "option": 0,
+      "input": {
+        "args": [
+          "a"
+        ],
+        "kwargs": {}
+      },
+      "status": "uncertain",
+      "reason": "Description mentions an extra k absent from the signature."
+    },
+    {
+      "split": "development",
+      "arm": "seed_only",
+      "task": 2,
+      "option": 1,
+      "input": {
+        "args": [
+          "abacb"
+        ],
+        "kwargs": {}
+      },
+      "status": "uncertain",
+      "reason": "Description mentions an extra k absent from the signature."
+    },
+    {
+      "split": "development",
+      "arm": "seed_only",
+      "task": 2,
+      "option": 2,
+      "input": {
+        "args": [
+          "abacbcc"
+        ],
+        "kwargs": {}
+      },
+      "status": "uncertain",
+      "reason": "Description mentions an extra k absent from the signature."
+    },
+    {
+      "split": "development",
+      "arm": "seed_only",
+      "task": 2,
+      "option": 3,
+      "input": {
+        "args": [
+          ""
+        ],
+        "kwargs": {}
+      },
+      "status": "uncertain",
+      "reason": "Description mentions an extra k absent from the signature."
+    },
+    {
+      "split": "development",
+      "arm": "guided",
+      "task": 2,
+      "option": 0,
+      "input": {
+        "args": [
+          "a"
+        ],
+        "kwargs": {}
+      },
+      "status": "uncertain",
+      "reason": "Description mentions an extra k absent from the signature."
+    },
+    {
+      "split": "development",
+      "arm": "guided",
+      "task": 2,
+      "option": 1,
+      "input": {
+        "args": [
+          "abacb"
+        ],
+        "kwargs": {}
+      },
+      "status": "uncertain",
+      "reason": "Description mentions an extra k absent from the signature."
+    },
+    {
+      "split": "development",
+      "arm": "guided",
+      "task": 2,
+      "option": 2,
+      "input": {
+        "args": [
+          "abacbcc"
+        ],
+        "kwargs": {}
+      },
+      "status": "uncertain",
+      "reason": "Description mentions an extra k absent from the signature."
+    },
+    {
+      "split": "development",
+      "arm": "guided",
+      "task": 2,
+      "option": 3,
+      "input": {
+        "args": [
+          ""
+        ],
+        "kwargs": {}
+      },
+      "status": "uncertain",
+      "reason": "Description mentions an extra k absent from the signature."
+    },
+    {
+      "split": "development",
+      "arm": "control",
+      "task": 4,
+      "option": 0,
+      "input": {
+        "args": [
+          [
+            1,
+            2
+          ],
+          [
+            4,
+            5,
+            6
+          ],
+          7
+        ],
+        "kwargs": {}
+      },
+      "status": "invalid",
+      "reason": "Sorted arrays must have equal length."
+    },
+    {
+      "split": "development",
+      "arm": "control",
+      "task": 4,
+      "option": 1,
+      "input": {
+        "args": [
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            5,
+            6
+          ],
+          7
+        ],
+        "kwargs": {}
+      },
+      "status": "invalid",
+      "reason": "Sorted arrays must have equal length."
+    },
+    {
+      "split": "development",
+      "arm": "control",
+      "task": 4,
+      "option": 2,
+      "input": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            3
+          ],
+          [
+            4,
+            5,
+            6
+          ],
+          7
+        ],
+        "kwargs": {}
+      },
+      "status": "invalid",
+      "reason": "Sorted arrays must have equal length."
+    },
+    {
+      "split": "development",
+      "arm": "seed_only",
+      "task": 4,
+      "option": 0,
+      "input": {
+        "args": [
+          [
+            1,
+            2,
+            4
+          ],
+          [
+            4,
+            5,
+            6
+          ],
+          7
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "Equal-length sorted arrays; candidate two-pointer scan misses a valid pair."
+    },
+    {
+      "split": "development",
+      "arm": "seed_only",
+      "task": 4,
+      "option": 1,
+      "input": {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            1,
+            4,
+            5
+          ],
+          7
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "Equal-length sorted arrays; candidate two-pointer scan misses a valid pair."
+    },
+    {
+      "split": "development",
+      "arm": "seed_only",
+      "task": 4,
+      "option": 3,
+      "input": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            4,
+            5,
+            6
+          ],
+          7
+        ],
+        "kwargs": {}
+      },
+      "status": "invalid",
+      "reason": "Sorted arrays must have equal length."
+    },
+    {
+      "split": "development",
+      "arm": "guided",
+      "task": 4,
+      "option": 0,
+      "input": {
+        "args": [
+          [
+            1,
+            2,
+            4
+          ],
+          [
+            4,
+            5,
+            6
+          ],
+          7
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "Equal-length sorted arrays; candidate two-pointer scan misses a valid pair."
+    },
+    {
+      "split": "development",
+      "arm": "guided",
+      "task": 4,
+      "option": 1,
+      "input": {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            1,
+            4,
+            5
+          ],
+          7
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "Equal-length sorted arrays; candidate two-pointer scan misses a valid pair."
+    },
+    {
+      "split": "development",
+      "arm": "guided",
+      "task": 4,
+      "option": 3,
+      "input": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            4,
+            5,
+            6
+          ],
+          7
+        ],
+        "kwargs": {}
+      },
+      "status": "invalid",
+      "reason": "Sorted arrays must have equal length."
+    },
+    {
+      "split": "development",
+      "arm": "seed_only",
+      "task": 18,
+      "option": 1,
+      "input": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          1,
+          2
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "At threshold 1, amplitude equal to threshold should not start an event; candidate uses >=."
+    },
+    {
+      "split": "development",
+      "arm": "guided",
+      "task": 18,
+      "option": 1,
+      "input": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          1,
+          2
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "At threshold 1, amplitude equal to threshold should not start an event; candidate uses >=."
+    },
+    {
+      "split": "development",
+      "arm": "control",
+      "task": 25,
+      "option": 2,
+      "input": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            4
+          ],
+          5
+        ],
+        "kwargs": {}
+      },
+      "status": "uncertain",
+      "reason": "Specification does not settle pair ordering or duplicate-pair reporting."
+    },
+    {
+      "split": "development",
+      "arm": "control",
+      "task": 25,
+      "option": 3,
+      "input": {
+        "args": [
+          [
+            4,
+            3,
+            2,
+            1
+          ],
+          5
+        ],
+        "kwargs": {}
+      },
+      "status": "uncertain",
+      "reason": "Specification does not settle pair ordering or duplicate-pair reporting."
+    },
+    {
+      "split": "development",
+      "arm": "control",
+      "task": 30,
+      "option": 0,
+      "input": {
+        "args": [
+          4,
+          10,
+          [
+            2,
+            3,
+            4,
+            5,
+            7
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "invalid",
+      "reason": "n must equal number of boxes and each box must fit capacity."
+    },
+    {
+      "split": "development",
+      "arm": "control",
+      "task": 30,
+      "option": 2,
+      "input": {
+        "args": [
+          0,
+          10,
+          [
+            2,
+            3,
+            4,
+            5,
+            7
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "invalid",
+      "reason": "n must equal number of boxes and each box must fit capacity."
+    },
+    {
+      "split": "development",
+      "arm": "control",
+      "task": 30,
+      "option": 3,
+      "input": {
+        "args": [
+          1,
+          10,
+          [
+            2,
+            3,
+            4,
+            5,
+            7
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "invalid",
+      "reason": "n must equal number of boxes and each box must fit capacity."
+    },
+    {
+      "split": "development",
+      "arm": "seed_only",
+      "task": 30,
+      "option": 0,
+      "input": {
+        "args": [
+          5,
+          1,
+          [
+            2,
+            3,
+            4,
+            5,
+            7
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "invalid",
+      "reason": "n must equal number of boxes and each box must fit capacity."
+    },
+    {
+      "split": "development",
+      "arm": "seed_only",
+      "task": 30,
+      "option": 3,
+      "input": {
+        "args": [
+          5,
+          10,
+          [
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "Two trips suffice: 6+4 and 5+3+2; candidate uses three."
+    },
+    {
+      "split": "development",
+      "arm": "guided",
+      "task": 30,
+      "option": 0,
+      "input": {
+        "args": [
+          5,
+          1,
+          [
+            2,
+            3,
+            4,
+            5,
+            7
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "invalid",
+      "reason": "n must equal number of boxes and each box must fit capacity."
+    },
+    {
+      "split": "development",
+      "arm": "guided",
+      "task": 30,
+      "option": 3,
+      "input": {
+        "args": [
+          5,
+          10,
+          [
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "Two trips suffice: 6+4 and 5+3+2; candidate uses three."
+    },
+    {
+      "split": "development",
+      "arm": "control",
+      "task": 43,
+      "option": 0,
+      "input": {
+        "args": [
+          [
+            1,
+            0,
+            0,
+            8
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "Median minimizes sum of absolute deviations; candidate uses mean."
+    },
+    {
+      "split": "development",
+      "arm": "control",
+      "task": 43,
+      "option": 3,
+      "input": {
+        "args": [
+          [
+            6,
+            8,
+            0,
+            0,
+            1
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "Median minimizes sum of absolute deviations; candidate uses mean."
+    },
+    {
+      "split": "development",
+      "arm": "seed_only",
+      "task": 43,
+      "option": 0,
+      "input": {
+        "args": [
+          [
+            1,
+            0,
+            0,
+            8,
+            4
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "Median minimizes sum of absolute deviations; candidate uses mean."
+    },
+    {
+      "split": "development",
+      "arm": "seed_only",
+      "task": 43,
+      "option": 2,
+      "input": {
+        "args": [
+          [
+            1,
+            0,
+            0,
+            8,
+            5
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "Median minimizes sum of absolute deviations; candidate uses mean."
+    },
+    {
+      "split": "development",
+      "arm": "guided",
+      "task": 43,
+      "option": 0,
+      "input": {
+        "args": [
+          [
+            1,
+            0,
+            0,
+            8,
+            2
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "Median minimizes sum of absolute deviations; candidate uses mean."
+    },
+    {
+      "split": "development",
+      "arm": "guided",
+      "task": 43,
+      "option": 2,
+      "input": {
+        "args": [
+          [
+            1,
+            0,
+            0,
+            8,
+            3
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "Median minimizes sum of absolute deviations; candidate uses mean."
+    },
+    {
+      "split": "evaluation",
+      "arm": "control",
+      "task": 49,
+      "option": 1,
+      "input": {
+        "args": [
+          [
+            2,
+            3,
+            4,
+            5
+          ],
+          1
+        ],
+        "kwargs": {}
+      },
+      "status": "invalid",
+      "reason": "Input is not a permutation of 1..n as specified."
+    },
+    {
+      "split": "evaluation",
+      "arm": "seed_only",
+      "task": 49,
+      "option": 0,
+      "input": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            6
+          ],
+          1
+        ],
+        "kwargs": {}
+      },
+      "status": "invalid",
+      "reason": "Input is not a permutation of 1..n as specified."
+    },
+    {
+      "split": "evaluation",
+      "arm": "guided",
+      "task": 49,
+      "option": 0,
+      "input": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            6
+          ],
+          1
+        ],
+        "kwargs": {}
+      },
+      "status": "invalid",
+      "reason": "Input is not a permutation of 1..n as specified."
+    },
+    {
+      "split": "evaluation",
+      "arm": "control",
+      "task": 51,
+      "option": 3,
+      "input": {
+        "args": [
+          [
+            4,
+            3,
+            2,
+            1
+          ],
+          2,
+          5
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "All tasks fit in two sessions: 4+1 and 3+2; candidate leaves one incomplete."
+    },
+    {
+      "split": "evaluation",
+      "arm": "control",
+      "task": 57,
+      "option": 2,
+      "input": {
+        "args": [
+          [
+            0
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "Singleton or [1,2] case has good buildings; candidate right-max logic misses them."
+    },
+    {
+      "split": "evaluation",
+      "arm": "control",
+      "task": 57,
+      "option": 3,
+      "input": {
+        "args": [
+          [
+            2
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "Singleton or [1,2] case has good buildings; candidate right-max logic misses them."
+    },
+    {
+      "split": "evaluation",
+      "arm": "seed_only",
+      "task": 57,
+      "option": 0,
+      "input": {
+        "args": [
+          [
+            2
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "Singleton or [1,2] case has good buildings; candidate right-max logic misses them."
+    },
+    {
+      "split": "evaluation",
+      "arm": "seed_only",
+      "task": 57,
+      "option": 1,
+      "input": {
+        "args": [
+          [
+            1,
+            2
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "Singleton or [1,2] case has good buildings; candidate right-max logic misses them."
+    },
+    {
+      "split": "evaluation",
+      "arm": "guided",
+      "task": 57,
+      "option": 0,
+      "input": {
+        "args": [
+          [
+            2
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "Singleton or [1,2] case has good buildings; candidate right-max logic misses them."
+    },
+    {
+      "split": "evaluation",
+      "arm": "guided",
+      "task": 57,
+      "option": 1,
+      "input": {
+        "args": [
+          [
+            1,
+            2
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "Singleton or [1,2] case has good buildings; candidate right-max logic misses them."
+    },
+    {
+      "split": "evaluation",
+      "arm": "seed_only",
+      "task": 63,
+      "option": 1,
+      "input": {
+        "args": [
+          [
+            [
+              1,
+              3,
+              5,
+              7
+            ],
+            [
+              2,
+              3,
+              6,
+              8
+            ],
+            [
+              1,
+              5,
+              9
+            ]
+          ],
+          1,
+          1
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "S equals D; minimum lines is zero, candidate returns -1."
+    },
+    {
+      "split": "evaluation",
+      "arm": "guided",
+      "task": 63,
+      "option": 1,
+      "input": {
+        "args": [
+          [
+            [
+              1,
+              3,
+              5,
+              7
+            ],
+            [
+              2,
+              3,
+              6,
+              8
+            ],
+            [
+              1,
+              5,
+              9
+            ]
+          ],
+          1,
+          1
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "S equals D; minimum lines is zero, candidate returns -1."
+    },
+    {
+      "split": "evaluation",
+      "arm": "control",
+      "task": 68,
+      "option": 0,
+      "input": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "Positive building heights satisfy description; candidate raises due undefined stack."
+    },
+    {
+      "split": "evaluation",
+      "arm": "control",
+      "task": 68,
+      "option": 1,
+      "input": {
+        "args": [
+          [
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "Positive building heights satisfy description; candidate raises due undefined stack."
+    },
+    {
+      "split": "evaluation",
+      "arm": "control",
+      "task": 68,
+      "option": 2,
+      "input": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            5
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "Positive building heights satisfy description; candidate raises due undefined stack."
+    },
+    {
+      "split": "evaluation",
+      "arm": "control",
+      "task": 68,
+      "option": 3,
+      "input": {
+        "args": [
+          [
+            5,
+            4,
+            3,
+            2,
+            1
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "Positive building heights satisfy description; candidate raises due undefined stack."
+    },
+    {
+      "split": "evaluation",
+      "arm": "seed_only",
+      "task": 68,
+      "option": 0,
+      "input": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            6
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "Positive building heights satisfy description; candidate raises due undefined stack."
+    },
+    {
+      "split": "evaluation",
+      "arm": "seed_only",
+      "task": 68,
+      "option": 1,
+      "input": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "Positive building heights satisfy description; candidate raises due undefined stack."
+    },
+    {
+      "split": "evaluation",
+      "arm": "seed_only",
+      "task": 68,
+      "option": 2,
+      "input": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "Positive building heights satisfy description; candidate raises due undefined stack."
+    },
+    {
+      "split": "evaluation",
+      "arm": "seed_only",
+      "task": 68,
+      "option": 3,
+      "input": {
+        "args": [
+          [
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "Positive building heights satisfy description; candidate raises due undefined stack."
+    },
+    {
+      "split": "evaluation",
+      "arm": "guided",
+      "task": 68,
+      "option": 0,
+      "input": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            6
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "Positive building heights satisfy description; candidate raises due undefined stack."
+    },
+    {
+      "split": "evaluation",
+      "arm": "guided",
+      "task": 68,
+      "option": 1,
+      "input": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "Positive building heights satisfy description; candidate raises due undefined stack."
+    },
+    {
+      "split": "evaluation",
+      "arm": "guided",
+      "task": 68,
+      "option": 2,
+      "input": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "Positive building heights satisfy description; candidate raises due undefined stack."
+    },
+    {
+      "split": "evaluation",
+      "arm": "guided",
+      "task": 68,
+      "option": 3,
+      "input": {
+        "args": [
+          [
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "confirmed",
+      "reason": "Positive building heights satisfy description; candidate raises due undefined stack."
+    },
+    {
+      "split": "evaluation",
+      "arm": "control",
+      "task": 77,
+      "option": 1,
+      "input": {
+        "args": [
+          6,
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "invalid",
+      "reason": "n does not equal array length."
+    },
+    {
+      "split": "evaluation",
+      "arm": "seed_only",
+      "task": 77,
+      "option": 2,
+      "input": {
+        "args": [
+          6,
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "invalid",
+      "reason": "n does not equal array length."
+    },
+    {
+      "split": "evaluation",
+      "arm": "guided",
+      "task": 77,
+      "option": 2,
+      "input": {
+        "args": [
+          6,
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "kwargs": {}
+      },
+      "status": "invalid",
+      "reason": "n does not equal array length."
+    },
+    {
+      "split": "evaluation",
+      "arm": "control",
+      "task": 78,
+      "option": 3,
+      "input": {
+        "args": [
+          [
+            10,
+            9,
+            8,
+            7,
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          10
+        ],
+        "kwargs": {}
+      },
+      "status": "invalid",
+      "reason": "Array must be sorted and unique."
+    }
+  ],
+  "summary": {
+    "development/control": {
+      "confirmed_inputs": 2,
+      "confirmed_tasks": [
+        43
+      ],
+      "invalid_inputs": 6,
+      "uncertain_inputs": 6
+    },
+    "development/seed_only": {
+      "confirmed_inputs": 6,
+      "confirmed_tasks": [
+        4,
+        18,
+        30,
+        43
+      ],
+      "invalid_inputs": 2,
+      "uncertain_inputs": 4
+    },
+    "development/guided": {
+      "confirmed_inputs": 6,
+      "confirmed_tasks": [
+        4,
+        18,
+        30,
+        43
+      ],
+      "invalid_inputs": 2,
+      "uncertain_inputs": 4
+    },
+    "evaluation/control": {
+      "confirmed_inputs": 7,
+      "confirmed_tasks": [
+        51,
+        57,
+        68
+      ],
+      "invalid_inputs": 3,
+      "uncertain_inputs": 0
+    },
+    "evaluation/seed_only": {
+      "confirmed_inputs": 7,
+      "confirmed_tasks": [
+        57,
+        63,
+        68
+      ],
+      "invalid_inputs": 2,
+      "uncertain_inputs": 0
+    },
+    "evaluation/guided": {
+      "confirmed_inputs": 7,
+      "confirmed_tasks": [
+        57,
+        63,
+        68
+      ],
+      "invalid_inputs": 2,
+      "uncertain_inputs": 0
+    }
+  }
+}
