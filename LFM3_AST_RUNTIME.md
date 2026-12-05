@@ -37,6 +37,8 @@ The jobs write to `artifacts/lfm3-kodcode-ast-runtime/`. The submission manifest
 | Tester validation through query 5 | 7556854 |
 | Markdown comparison | 7556855 |
 
+Preflight `7556849` completed one optimizer step on an H200. All four problems had a parseable candidate and a visible runtime observation, three had a visible AST label, and collection reported zero errors. Peak PyTorch allocation was 68.47 GiB. Slurm started the first training segment on Dec. 4 at 7:59 p.m. EST.
+
 ## Reproduction
 
 Use the existing shared GRPO runtime, Sandbox Fusion setup, and benchmark files. For tester validation, use `datasets/ULT_Lite.jsonl` from UnLeakedTestBench commit `d992b2d95ff0bececa90bfccd1ea683a3a2bea18` at `artifacts/lfm3-kodcode-coverage-mb2/tester-ult/ULT_Lite.jsonl`.
