@@ -1,0 +1,49 @@
+{
+  "tasks": 542,
+  "records_per_run": 4878,
+  "same_first_turn_and_tester_validity": true,
+  "feedback_retries": 966,
+  "blind_raw_retries": 981,
+  "blind_extra_retries_reverted": 15,
+  "comparison": {
+    "greedy": {
+      "failing_test_feedback": 0.7453874538745388,
+      "blind_retry_matched_budget": 0.7306273062730627,
+      "blind_retry_raw": 0.7306273062730627,
+      "feedback_minus_blind_pp": 1.4760147601476015,
+      "paired_task_bootstrap_95_pp": [
+        0.36900369003690037,
+        2.7675276752767526
+      ],
+      "task_wins": 10,
+      "task_losses": 2,
+      "task_ties": 530
+    },
+    "sampled": {
+      "failing_test_feedback": 0.7490774907749077,
+      "blind_retry_matched_budget": 0.7260147601476015,
+      "blind_retry_raw": 0.7260147601476015,
+      "feedback_minus_blind_pp": 2.3062730627306274,
+      "paired_task_bootstrap_95_pp": [
+        1.4529520295202951,
+        3.1595940959409594
+      ],
+      "task_wins": 58,
+      "task_losses": 9,
+      "task_ties": 475
+    },
+    "pass8": {
+      "failing_test_feedback": 0.8487084870848709,
+      "blind_retry_matched_budget": 0.8339483394833949,
+      "blind_retry_raw": 0.8339483394833949,
+      "feedback_minus_blind_pp": 1.4760147601476015,
+      "paired_task_bootstrap_95_pp": [
+        0.36900369003690037,
+        2.7675276752767526
+      ],
+      "task_wins": 10,
+      "task_losses": 2,
+      "task_ties": 530
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "source_run": "artifacts/ult-mutk-runtime-full-v3-2026-12-06",
+  "dataset_sha256": "76e023e49b3659f224ab64af56cee783212eff50ac405008976a72c37f02724c",
+  "tester": "artifacts/lfm-dual-runtime-full-mb2/ckpt/step-1614/tester",
+  "round_seeds": [
+    2027,
+    2028
+  ],
+  "protocol": "ULT Lite 200, iterative one-assertion queries, bounded AST mutants (max 4), not official Cosmic-Ray ULT",
+  "rounds": {
+    "2": {
+      "tasks": 200,
+      "measured": 199,
+      "failures": 1,
+      "killed_mutants": 68,
+      "mutants_measured": 791,
+      "mut_pooled": 0.08596713021491782,
+      "mut_macro_all_tasks": 0.08666666666666668,
+      "valid_tests": 97,
+      "submitted_tests": 398,
+      "functions_with_valid_assertion": 49
+    }
+  }
+}

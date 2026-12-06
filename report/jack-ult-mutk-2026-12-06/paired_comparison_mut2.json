@@ -1,0 +1,26 @@
+{
+  "tasks": 200,
+  "dataset_sha256": "76e023e49b3659f224ab64af56cee783212eff50ac405008976a72c37f02724c",
+  "runtime_tester": "artifacts/lfm-dual-runtime-full-mb2/ckpt/step-1614/tester",
+  "code_tester": "artifacts/lfm-dual-code-full-mb2/ckpt/step-1614/tester",
+  "protocol": "ULT Lite 200, iterative one-assertion queries, bounded AST mutants (max 4), not official Cosmic-Ray ULT",
+  "failure_rule": "A timed-out measurement contributes zero killed mutants over its known mutant count.",
+  "rounds": {
+    "2": {
+      "runtime_mut_macro": 0.08666666666666668,
+      "code_mut_macro": 0.0825,
+      "paired_difference_pp": 0.4166666666666667,
+      "both_measured_tasks": 199,
+      "both_measured_difference_pp": 0.41876046901172526,
+      "runtime_failures": 1,
+      "code_failures": 1,
+      "wins": 12,
+      "losses": 12,
+      "ties": 176,
+      "paired_task_bootstrap_95_pp": [
+        -2.5833333333333335,
+        3.4166666666666665
+      ]
+    }
+  }
+}

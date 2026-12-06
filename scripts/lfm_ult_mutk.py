@@ -34,14 +34,14 @@ def first_assert(text):
         return ""
 
 
-def score_task(row, tests, measurement, profile):
+def score_task(row, tests, measurement, profile, ks=(1, 5)):
     try:
         mutants = mutations(row["code"])
     except Exception as error:
         return {"task_id": str(row["task_id"]), "mutants": 0,
-                "score": {"1": None, "5": None, "error": type(error).__name__ + ": " + str(error)}}
+                "score": {str(k): None for k in ks} | {"error": type(error).__name__ + ": " + str(error)}}
     results = {}
-    for k in (1, 5):
+    for k in ks:
         script = (f"SOURCE={row['code']!r}\nGENERATED={tests[:k]!r}\nMUTANTS={mutants!r}\n"
                   f"FUT={row['func_name']!r}\nPROFILE_SOURCE={profile!r}\n" + measurement)
         try:

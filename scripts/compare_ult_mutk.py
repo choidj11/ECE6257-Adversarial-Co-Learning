@@ -21,14 +21,16 @@ def main():
     ap.add_argument("--runtime", type=Path, required=True)
     ap.add_argument("--code", type=Path, required=True)
     ap.add_argument("--output", type=Path, required=True)
+    ap.add_argument("--rounds", nargs="+", type=int, default=[1, 5],
+                    help="mutation query prefixes to compare (default: 1 5)")
     args = ap.parse_args()
     runtime, a = read_run(args.runtime)
     code, b = read_run(args.code)
     if runtime["dataset_sha256"] != code["dataset_sha256"]:
         raise ValueError("dataset hash mismatch")
-    if (runtime["seed"], runtime["temperature"], runtime["top_p"], runtime["tokens_per_query"]) != (
-            code["seed"], code["temperature"], code["top_p"], code["tokens_per_query"]):
-        raise ValueError("generation protocol mismatch")
+    for key in ("seed", "temperature", "top_p", "tokens_per_query", "round_seeds", "protocol"):
+        if runtime.get(key) != code.get(key):
+            raise ValueError(f"generation protocol mismatch: {key}")
     if runtime.get("round_seeds") != code.get("round_seeds"):
         raise ValueError("round seed protocol mismatch")
     if set(a) != set(b) or len(a) != 200:
@@ -39,7 +41,7 @@ def main():
            "protocol": runtime["protocol"],
            "failure_rule": "A timed-out measurement contributes zero killed mutants over its known mutant count.",
            "rounds": {}}
-    for k in (1, 5):
+    for k in args.rounds:
         differences = []
         matched_measured = []
         for task_id in ids:

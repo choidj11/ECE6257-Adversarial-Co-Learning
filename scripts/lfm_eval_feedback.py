@@ -100,6 +100,7 @@ def main():
     ap.add_argument("--limit", type=int, default=None, help="first N tasks only (smoke test)")
     ap.add_argument("--workers", type=int, default=14)
     ap.add_argument("--include-blind", action="store_true", help="also score the generic repair control")
+    ap.add_argument("--blind-only", action="store_true", help="score only generic repair on tester-flagged codes")
     args = ap.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=False)
     models = {}
@@ -195,8 +196,8 @@ def main():
         return rows[k // V]["prompt"] + [{"role": "assistant", "content": f"```python\n{code}\n```"},
                                          {"role": "user", "content": BLIND_TEXT}]
 
-    conditions = [(c, t, "tests") for c in models for t in models]
-    if args.include_blind:
+    conditions = [] if args.blind_only else [(c, t, "tests") for c in models for t in models]
+    if args.include_blind or args.blind_only:
         conditions += [(c, c, "blind") for c in models]
     flags = {(c, t): flag(c, t) for c in models for t in models}
     summary, records = {"models": models, "gt_solvable": sum(gt_ok), "tasks": P, "samples": S,
