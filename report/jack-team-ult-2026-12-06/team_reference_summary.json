@@ -1,0 +1,157 @@
+{
+  "total_functions": 200,
+  "common_scored_functions": 196,
+  "excluded_task_ids": [
+    "10167",
+    "11443",
+    "12824",
+    "8034"
+  ],
+  "arms": {
+    "base": {
+      "1": {
+        "functions_with_valid_assertions": 37,
+        "valid_assertions": 119,
+        "submitted_assertions": 580,
+        "functions_with_mutants": 196,
+        "mutation_score": 0.10331632653061225,
+        "functions_with_measurable_branches": 190,
+        "branch_coverage": 0.10459048953508787
+      },
+      "2": {
+        "functions_with_valid_assertions": 67,
+        "valid_assertions": 317,
+        "submitted_assertions": 1409,
+        "functions_with_mutants": 196,
+        "mutation_score": 0.18962585034013604,
+        "functions_with_measurable_branches": 190,
+        "branch_coverage": 0.17543434725975054
+      },
+      "5": {
+        "functions_with_valid_assertions": 76,
+        "valid_assertions": 943,
+        "submitted_assertions": 4095,
+        "functions_with_mutants": 196,
+        "mutation_score": 0.21386054421768708,
+        "functions_with_measurable_branches": 190,
+        "branch_coverage": 0.1944459387384473
+      }
+    },
+    "candidate-only": {
+      "1": {
+        "functions_with_valid_assertions": 81,
+        "valid_assertions": 396,
+        "submitted_assertions": 1523,
+        "functions_with_mutants": 196,
+        "mutation_score": 0.20578231292517007,
+        "functions_with_measurable_branches": 190,
+        "branch_coverage": 0.17059594241554074
+      },
+      "2": {
+        "functions_with_valid_assertions": 82,
+        "valid_assertions": 780,
+        "submitted_assertions": 3054,
+        "functions_with_mutants": 196,
+        "mutation_score": 0.2113095238095238,
+        "functions_with_measurable_branches": 190,
+        "branch_coverage": 0.1746782636031251
+      },
+      "5": {
+        "functions_with_valid_assertions": 82,
+        "valid_assertions": 1960,
+        "submitted_assertions": 7675,
+        "functions_with_mutants": 196,
+        "mutation_score": 0.2113095238095238,
+        "functions_with_measurable_branches": 190,
+        "branch_coverage": 0.1773098425504935
+      }
+    },
+    "coverage-arcs": {
+      "1": {
+        "functions_with_valid_assertions": 76,
+        "valid_assertions": 346,
+        "submitted_assertions": 1527,
+        "functions_with_mutants": 196,
+        "mutation_score": 0.19770408163265307,
+        "functions_with_measurable_branches": 190,
+        "branch_coverage": 0.19529743452647824
+      },
+      "2": {
+        "functions_with_valid_assertions": 76,
+        "valid_assertions": 672,
+        "submitted_assertions": 3065,
+        "functions_with_mutants": 196,
+        "mutation_score": 0.19770408163265307,
+        "functions_with_measurable_branches": 190,
+        "branch_coverage": 0.19538178000556056
+      },
+      "5": {
+        "functions_with_valid_assertions": 76,
+        "valid_assertions": 1660,
+        "submitted_assertions": 7678,
+        "functions_with_mutants": 196,
+        "mutation_score": 0.19770408163265307,
+        "functions_with_measurable_branches": 190,
+        "branch_coverage": 0.20064493790029742
+      }
+    },
+    "branch-predicates": {
+      "1": {
+        "functions_with_valid_assertions": 82,
+        "valid_assertions": 389,
+        "submitted_assertions": 1511,
+        "functions_with_mutants": 196,
+        "mutation_score": 0.1985544217687075,
+        "functions_with_measurable_branches": 190,
+        "branch_coverage": 0.17434068748516132
+      },
+      "2": {
+        "functions_with_valid_assertions": 83,
+        "valid_assertions": 777,
+        "submitted_assertions": 3044,
+        "functions_with_mutants": 196,
+        "mutation_score": 0.19982993197278912,
+        "functions_with_measurable_branches": 190,
+        "branch_coverage": 0.17517402081849465
+      },
+      "5": {
+        "functions_with_valid_assertions": 83,
+        "valid_assertions": 1942,
+        "submitted_assertions": 7661,
+        "functions_with_mutants": 196,
+        "mutation_score": 0.19982993197278912,
+        "functions_with_measurable_branches": 190,
+        "branch_coverage": 0.1767091085377929
+      }
+    },
+    "branch-predicates-runtime": {
+      "1": {
+        "functions_with_valid_assertions": 82,
+        "valid_assertions": 325,
+        "submitted_assertions": 1485,
+        "functions_with_mutants": 196,
+        "mutation_score": 0.22534013605442177,
+        "functions_with_measurable_branches": 190,
+        "branch_coverage": 0.2005165059233663
+      },
+      "2": {
+        "functions_with_valid_assertions": 83,
+        "valid_assertions": 652,
+        "submitted_assertions": 2998,
+        "functions_with_mutants": 196,
+        "mutation_score": 0.2266156462585034,
+        "functions_with_measurable_branches": 190,
+        "branch_coverage": 0.20534106732687507
+      },
+      "5": {
+        "functions_with_valid_assertions": 84,
+        "valid_assertions": 1654,
+        "submitted_assertions": 7587,
+        "functions_with_mutants": 196,
+        "mutation_score": 0.2304421768707483,
+        "functions_with_measurable_branches": 190,
+        "branch_coverage": 0.209902470835647
+      }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "source_run": "report/jack-team-ult-2026-12-06/runtime",
+  "tasks": 200,
+  "reference_common_scored_functions": 196,
+  "new_failures_vs_reference": [
+    "6182"
+  ],
+  "common_scored_functions": 195,
+  "excluded_task_ids": [
+    "10167",
+    "11443",
+    "12824",
+    "6182",
+    "8034"
+  ],
+  "source_sha256": {
+    "generations.json": "95922759eea9dc355eda8c1513e09876befd0ae663ef09429ce4ca3fb3dbb1c3",
+    "generations-k5.json": "bddeee121535a248c84379d5b84702161b145e6fb75a8e84fdba6fa6cfe0c906",
+    "tasks.jsonl": "c8856e25af77f2d83686d382626de47a32a20c324f56b40e6674f9c998ea8caa",
+    "tasks-k5.jsonl": "ac9b31b876139f33ee2ffe9dc4ff01d0851803a6ee8d04fa1f976a39da6a0f3a"
+  },
+  "rounds": {
+    "1": {
+      "mutation_score": 0.16538461538461538,
+      "functions_with_valid_assertions": 73,
+      "valid_assertions": 305,
+      "submitted_assertions": 1446,
+      "functions_with_mutants": 195
+    },
+    "2": {
+      "mutation_score": 0.1717948717948718,
+      "functions_with_valid_assertions": 76,
+      "valid_assertions": 610,
+      "submitted_assertions": 2951,
+      "functions_with_mutants": 195
+    },
+    "5": {
+      "mutation_score": 0.1717948717948718,
+      "functions_with_valid_assertions": 76,
+      "valid_assertions": 1545,
+      "submitted_assertions": 7502,
+      "functions_with_mutants": 195
+    }
+  }
+}
