@@ -1,0 +1,94 @@
+{
+  "models": {
+    "jackcode": {
+      "coder": "artifacts/lfm-dual-code-full-mb2/ckpt/step-1614/coder",
+      "tester": "artifacts/lfm-dual-code-full-mb2/ckpt/step-1614/tester"
+    }
+  },
+  "gt_solvable": 506,
+  "tasks": 542,
+  "samples": 8,
+  "tester_sets": 8,
+  "k": 8,
+  "turn2_tokens": 4096,
+  "conditions": {
+    "jackcode<-jackcode:tests": {
+      "all": {
+        "tasks": 542,
+        "greedy_turn1": 0.7214022140221402,
+        "greedy_final": 0.7712177121771218,
+        "sampled_turn1": 0.7285516605166051,
+        "sampled_final": 0.7760608856088561,
+        "pass_at_8_turn1": 0.8394833948339483,
+        "pass_at_8_final": 0.8782287822878229,
+        "flag_rate": 0.23677736777367775,
+        "flag_recall_wrong": 0.7146084337349398,
+        "flag_false_alarm": 0.05802816901408451,
+        "flag_precision": 0.8216450216450216,
+        "fix_rate": 0.2708113804004215,
+        "break_rate": 0.11650485436893204,
+        "flagged_wrong": 949,
+        "flagged_right": 206,
+        "turn2_tokens_p50": 1422,
+        "turn2_truncated": 0.19307359307359306
+      },
+      "held64": {
+        "tasks": 64,
+        "greedy_turn1": 0.65625,
+        "greedy_final": 0.71875,
+        "sampled_turn1": 0.650390625,
+        "sampled_final": 0.71484375,
+        "pass_at_8_turn1": 0.765625,
+        "pass_at_8_final": 0.828125,
+        "flag_rate": 0.2864583333333333,
+        "flag_recall_wrong": 0.6965174129353234,
+        "flag_false_alarm": 0.06666666666666667,
+        "flag_precision": 0.8484848484848485,
+        "fix_rate": 0.2642857142857143,
+        "break_rate": 0.0,
+        "flagged_wrong": 140,
+        "flagged_right": 25,
+        "turn2_tokens_p50": 1247,
+        "turn2_truncated": 0.15757575757575756
+      },
+      "humanevalplus": {
+        "tasks": 164,
+        "greedy_turn1": 0.7317073170731707,
+        "greedy_final": 0.7621951219512195,
+        "sampled_turn1": 0.75,
+        "sampled_final": 0.791920731707317,
+        "pass_at_8_turn1": 0.9085365853658537,
+        "pass_at_8_final": 0.926829268292683,
+        "flag_rate": 0.17953929539295393,
+        "flag_recall_wrong": 0.6048387096774194,
+        "flag_false_alarm": 0.036231884057971016,
+        "flag_precision": 0.8490566037735849,
+        "fix_rate": 0.29777777777777775,
+        "break_rate": 0.175,
+        "flagged_wrong": 225,
+        "flagged_right": 40,
+        "turn2_tokens_p50": 1429,
+        "turn2_truncated": 0.15849056603773584
+      },
+      "mbppplus": {
+        "tasks": 378,
+        "greedy_turn1": 0.716931216931217,
+        "greedy_final": 0.7751322751322751,
+        "sampled_turn1": 0.7192460317460317,
+        "sampled_final": 0.7691798941798942,
+        "pass_at_8_turn1": 0.8095238095238095,
+        "pass_at_8_final": 0.8571428571428571,
+        "flag_rate": 0.26161081716637274,
+        "flag_recall_wrong": 0.7573221757322176,
+        "flag_false_alarm": 0.0678659035159444,
+        "flag_precision": 0.8134831460674158,
+        "fix_rate": 0.26243093922651933,
+        "break_rate": 0.10240963855421686,
+        "flagged_wrong": 724,
+        "flagged_right": 166,
+        "turn2_tokens_p50": 1411.0,
+        "turn2_truncated": 0.20337078651685395
+      }
+    }
+  }
+}

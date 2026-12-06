@@ -1,0 +1,43 @@
+{
+  "tasks": 542,
+  "records_per_run": 4878,
+  "protocol": "same 542 tasks, 1 greedy + 8 sampled candidates, 8 tester sets, tests feedback, 4096 turn-2 tokens",
+  "comparison": {
+    "greedy": {
+      "runtime": 0.7453874538745388,
+      "code_only": 0.7712177121771218,
+      "runtime_minus_code_pp": -2.5830258302583027,
+      "paired_task_bootstrap_95_pp": [
+        -5.535055350553505,
+        0.36900369003690037
+      ],
+      "task_wins": 26,
+      "task_losses": 40,
+      "task_ties": 476
+    },
+    "sampled": {
+      "runtime": 0.7483856088560885,
+      "code_only": 0.7760608856088561,
+      "runtime_minus_code_pp": -2.7675276752767526,
+      "paired_task_bootstrap_95_pp": [
+        -4.681734317343174,
+        -0.9225092250922509
+      ],
+      "task_wins": 74,
+      "task_losses": 101,
+      "task_ties": 367
+    },
+    "pass8": {
+      "runtime": 0.8468634686346863,
+      "code_only": 0.8782287822878229,
+      "runtime_minus_code_pp": -3.136531365313653,
+      "paired_task_bootstrap_95_pp": [
+        -5.350553505535055,
+        -1.107011070110701
+      ],
+      "task_wins": 11,
+      "task_losses": 28,
+      "task_ties": 503
+    }
+  }
+}
